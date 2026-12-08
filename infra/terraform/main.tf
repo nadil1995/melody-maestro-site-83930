@@ -1,0 +1,333 @@
+locals {
+  # Every hostname, mapped to its site key: apex and www for each site.
+  hostnames = merge([
+    for key, site in var.sites : {
+      (site.domain)          = key
+      ("www.${site.domain}") = key
+    }
+  ]...)
+}
+
+# ---------------------------------------------------------------- S3 -------
+
+resource "aws_s3_bucket" "site" {
+  bucket = var.bucket_name
+}
+
+resource "aws_s3_bucket_public_access_block" "site" {
+  bucket                  = aws_s3_bucket.site.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "site" {
+  bucket = aws_s3_bucket.site.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+# Versioning gives a rollback path; old versions expire after 30 days to keep storage tiny.
+resource "aws_s3_bucket_versioning" "site" {
+  bucket = aws_s3_bucket.site.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+    filter {}
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
+  depends_on = [aws_s3_bucket_versioning.site]
+}
+
+data "aws_iam_policy_document" "bucket" {
+  statement {
+    sid       = "CloudFrontRead"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.site.arn}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [for d in aws_cloudfront_distribution.site : d.arn]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "site" {
+  bucket     = aws_s3_bucket.site.id
+  policy     = data.aws_iam_policy_document.bucket.json
+  depends_on = [aws_s3_bucket_public_access_block.site]
+}
+
+# ------------------------------------------------------------ Route 53 -----
+
+resource "aws_route53_zone" "site" {
+  for_each = { for k, s in var.sites : k => s if s.create_zone }
+  name     = each.value.domain
+}
+
+data "aws_route53_zone" "site" {
+  for_each     = { for k, s in var.sites : k => s if !s.create_zone }
+  name         = each.value.domain
+  private_zone = false
+}
+
+locals {
+  zone_id = {
+    for key, s in var.sites :
+    key => s.create_zone ? aws_route53_zone.site[key].zone_id : data.aws_route53_zone.site[key].zone_id
+  }
+}
+
+# ---------------------------------------------------------------- ACM ------
+
+resource "aws_acm_certificate" "site" {
+  for_each                  = var.sites
+  provider                  = aws.us_east_1
+  domain_name               = each.value.domain
+  subject_alternative_names = ["www.${each.value.domain}"]
+  validation_method         = "DNS"
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_route53_record" "cert_validation" {
+  for_each = {
+    for item in flatten([
+      for key, cert in aws_acm_certificate.site : [
+        for dvo in cert.domain_validation_options : {
+          id     = "${key}-${dvo.domain_name}"
+          site   = key
+          name   = dvo.resource_record_name
+          type   = dvo.resource_record_type
+          record = dvo.resource_record_value
+        }
+      ]
+    ]) : item.id => item
+  }
+  zone_id         = local.zone_id[each.value.site]
+  name            = each.value.name
+  type            = each.value.type
+  records         = [each.value.record]
+  ttl             = 300
+  allow_overwrite = true
+}
+
+resource "aws_acm_certificate_validation" "site" {
+  for_each        = var.sites
+  provider        = aws.us_east_1
+  certificate_arn = aws_acm_certificate.site[each.key].arn
+  validation_record_fqdns = [
+    for id, r in aws_route53_record.cert_validation : r.fqdn if startswith(id, "${each.key}-")
+  ]
+}
+
+# ---------------------------------------------------------- CloudFront -----
+
+resource "aws_cloudfront_origin_access_control" "site" {
+  name                              = "lflauto-s3"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
+# One function for both sites; it reads the Host header to know which site it's on.
+resource "aws_cloudfront_function" "geo_router" {
+  name    = "lflauto-geo-router"
+  runtime = "cloudfront-js-2.0"
+  comment = "Geo redirect between lflauto.co.uk and lflauto.com, apex to www, SPA routing"
+  publish = true
+  code    = file("${path.module}/../cloudfront/geo-router.js")
+}
+
+# Makes the CloudFront-Viewer-Country header available to the function.
+resource "aws_cloudfront_origin_request_policy" "viewer_country" {
+  name = "lflauto-viewer-country"
+  cookies_config {
+    cookie_behavior = "none"
+  }
+  headers_config {
+    header_behavior = "whitelist"
+    headers {
+      items = ["CloudFront-Viewer-Country"]
+    }
+  }
+  query_strings_config {
+    query_string_behavior = "none"
+  }
+}
+
+data "aws_cloudfront_cache_policy" "caching_optimized" {
+  name = "Managed-CachingOptimized"
+}
+
+resource "aws_cloudfront_distribution" "site" {
+  for_each            = var.sites
+  enabled             = true
+  is_ipv6_enabled     = true
+  comment             = "lflauto ${each.key} (${each.value.domain})"
+  aliases             = [each.value.domain, "www.${each.value.domain}"]
+  default_root_object = "index.html"
+  http_version        = "http2and3"
+  price_class         = "PriceClass_All"
+
+  origin {
+    origin_id                = "s3"
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_path              = "/${each.key}"
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+  }
+
+  default_cache_behavior {
+    target_origin_id         = "s3"
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = ["GET", "HEAD"]
+    cached_methods           = ["GET", "HEAD"]
+    compress                 = true
+    cache_policy_id          = data.aws_cloudfront_cache_policy.caching_optimized.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.viewer_country.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.geo_router.arn
+    }
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    acm_certificate_arn      = aws_acm_certificate_validation.site[each.key].certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
+  }
+
+  lifecycle {
+    # Choosing the flat-rate Free plan in the console attaches a WAF web ACL.
+    ignore_changes = [web_acl_id]
+  }
+}
+
+resource "aws_route53_record" "alias" {
+  for_each = var.point_dns_to_cloudfront ? {
+    for pair in setproduct(keys(local.hostnames), ["A", "AAAA"]) : "${pair[0]}-${pair[1]}" => {
+      host = pair[0]
+      type = pair[1]
+    }
+  } : {}
+  allow_overwrite = true # replaces the old EC2 records at cut-over
+  zone_id         = local.zone_id[local.hostnames[each.value.host]]
+  name    = each.value.host
+  type    = each.value.type
+  alias {
+    name                   = aws_cloudfront_distribution.site[local.hostnames[each.value.host]].domain_name
+    zone_id                = aws_cloudfront_distribution.site[local.hostnames[each.value.host]].hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+# ----------------------------------------------- GitHub Actions deploy role --
+
+resource "aws_iam_openid_connect_provider" "github" {
+  count           = var.create_github_oidc_provider ? 1 : 0
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
+}
+
+data "aws_caller_identity" "current" {}
+
+locals {
+  github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/token.actions.githubusercontent.com"
+}
+
+data "aws_iam_policy_document" "deploy_trust" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    principals {
+      type        = "Federated"
+      identifiers = [local.github_oidc_arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+    # Only the main branch of this repository can deploy.
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repository}:ref:refs/heads/main"]
+    }
+  }
+}
+
+resource "aws_iam_role" "deploy" {
+  name               = "lflauto-github-deploy"
+  assume_role_policy = data.aws_iam_policy_document.deploy_trust.json
+}
+
+data "aws_iam_policy_document" "deploy" {
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.site.arn]
+  }
+  statement {
+    actions   = ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"]
+    resources = ["${aws_s3_bucket.site.arn}/*"]
+  }
+  statement {
+    actions   = ["cloudfront:CreateInvalidation"]
+    resources = [for d in aws_cloudfront_distribution.site : d.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "deploy" {
+  name   = "deploy-site"
+  role   = aws_iam_role.deploy.id
+  policy = data.aws_iam_policy_document.deploy.json
+}
+
+# --------------------------------------------------------------- Budget ----
+
+resource "aws_budgets_budget" "monthly" {
+  name         = "lflauto-monthly"
+  budget_type  = "COST"
+  limit_amount = var.budget_limit_usd
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_email]
+  }
+}

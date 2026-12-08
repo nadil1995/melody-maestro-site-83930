@@ -20,7 +20,10 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:edge": "node --test infra/cloudfront/geo-router.test.mjs",
+    "build:uk": "VITE_REGION=uk vite build --outDir dist/uk",
+    "build:global": "VITE_REGION=global vite build --outDir dist/global"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

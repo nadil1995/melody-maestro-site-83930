@@ -60,14 +60,18 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## How can I deploy this project?
+## Two sites from one codebase
 
-Simply open [Lovable](https://lovable.dev/projects/de868d50-076c-49a8-b568-b1192a2d0eec) and click on Share -> Publish.
+This repo builds two versions of the site:
 
-## Can I connect a custom domain to my Lovable project?
+- `npm run dev` runs the UK site (`VITE_REGION=uk`). `VITE_REGION=global npm run dev` runs lflauto.com.
+- `npm run build:uk` and `npm run build:global` write to `dist/uk` and `dist/global`.
+- `npm run test:edge` tests the CloudFront geo-redirect function.
+- `docker build --build-arg VITE_REGION=global -t lflauto . && docker run -p 8080:80 lflauto` runs it in Docker.
 
-Yes, you can!
+Per-site text, contact details and SEO live in `src/config/regions.ts`.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## How is it deployed?
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Pushes to `main` build both sites with Docker in GitHub Actions and upload them to S3 behind CloudFront.
+See [infra/README.md](infra/README.md) for the architecture, costs, the geo redirect rules and first-time AWS setup.
