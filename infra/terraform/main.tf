@@ -308,12 +308,28 @@ resource "aws_iam_role_policy" "deploy" {
 
 # --------------------------------------------------------------- Budget ----
 
+# Budgets can only filter by a tag once it is an active cost allocation tag.
+# AWS only offers a tag for activation after it has appeared on a bill, which can
+# take up to 24 hours after the first apply. Then set activate_cost_allocation_tag = true.
+resource "aws_ce_cost_allocation_tag" "project" {
+  count   = var.activate_cost_allocation_tag ? 1 : 0
+  tag_key = "Project"
+  status  = "Active"
+}
+
 resource "aws_budgets_budget" "monthly" {
   name         = "lflauto-monthly"
   budget_type  = "COST"
   limit_amount = var.budget_limit_usd
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Count only resources tagged Project=lflauto (set by default_tags), so other
+  # sites in the same AWS account don't trigger this alert.
+  cost_filter {
+    name   = "TagKeyValue"
+    values = ["user:Project$lflauto"]
+  }
 
   notification {
     comparison_operator        = "GREATER_THAN"

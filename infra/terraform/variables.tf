@@ -47,6 +47,12 @@ variable "budget_limit_usd" {
   default     = "4"
 }
 
+variable "activate_cost_allocation_tag" {
+  description = "Activate the Project tag for cost allocation so the budget counts only lflauto resources. Set true about a day after the first apply."
+  type        = bool
+  default     = false
+}
+
 variable "budget_email" {
   description = "Email address that receives the budget alerts."
   type        = string

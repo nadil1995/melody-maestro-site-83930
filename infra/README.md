@@ -14,7 +14,9 @@ Visitor ─► Route 53 ─► CloudFront (one distribution per domain)
 
 Target cost: about £0.80 a month on AWS (two Route 53 zones). CloudFront and S3 sit inside the
 CloudFront flat-rate **Free** plan (1M requests and 100 GB a month per distribution). There's an AWS
-Budgets alert at $4 (about £3).
+Budgets alert at $4 (about £3). It counts only resources tagged `Project=lflauto`, because the same
+account also hosts other sites. The existing lflauto.co.uk zone was made outside Terraform, so it isn't
+tagged and its $0.50 a month isn't counted.
 
 ## What lives where
 
@@ -54,9 +56,11 @@ You need the AWS CLI logged in to the account, and Terraform 1.6 or newer.
    variables → Actions → Variables). Also add `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`,
    and optionally `GA_MEASUREMENT_ID_UK` and `GA_MEASUREMENT_ID_GLOBAL`. Then re-run the workflow on `main`.
 6. **Test** on the `cloudfront_test_urls` output. Those hostnames skip the geo redirect, so you see each build as it is.
-7. **Cut over:** set `point_dns_to_cloudfront = true` and run `terraform apply`. The apex and www records then
+7. **Turn on budget filtering, about a day after step 3:** set `activate_cost_allocation_tag = true` and
+   run `terraform apply`. Until then, the budget filter matches nothing, so the alert can't fire.
+8. **Cut over:** set `point_dns_to_cloudfront = true` and run `terraform apply`. The apex and www records then
    point at CloudFront. To roll back, set it to `false` and restore the old A record.
-8. **Clean up after a week:** once traffic looks right, stop and then terminate the old EC2 instance, release its IP,
+9. **Clean up after a week:** once traffic looks right, stop and then terminate the old EC2 instance, release its IP,
    and delete the Docker Hub image. Check nothing else (such as `geoapp`) still runs there first.
 
 ## Everyday changes
