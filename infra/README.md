@@ -14,7 +14,9 @@ Visitor ─► Route 53 ─► CloudFront (one distribution per domain)
 
 Target cost: about £0.80 a month on AWS (two Route 53 zones). CloudFront and S3 sit inside the
 CloudFront flat-rate **Free** plan (1M requests and 100 GB a month per distribution). There's an AWS
-Budgets alert at $4 (about £3).
+Budgets alert at $4 (about £3). It counts only resources tagged `Project=lflauto`, because the same
+account also hosts other sites. The existing lflauto.co.uk zone was made outside Terraform, so it isn't
+tagged and its $0.50 a month isn't counted.
 
 ## What lives where
 
@@ -39,25 +41,34 @@ Budgets alert at $4 (about £3).
 
 ## First-time setup
 
-You need the AWS CLI logged in to the account, and Terraform 1.6 or newer.
+You need the AWS CLI logged in to the account (profile `lflauto`), and Terraform 1.6 or newer.
+lflauto.co.uk uses its existing Route 53 zone. lflauto.com keeps its DNS at Namecheap (`dns = "external"`),
+so Namecheap's email keeps working.
 
-1. **Configure:** `cd infra/terraform && cp terraform.tfvars.example terraform.tfvars`. Set `budget_email`,
-   a unique `bucket_name`, and which Route 53 zones already exist (`sites[*].create_zone`).
-2. **Create the new zone (lflauto.com) first:**
-   `terraform init && terraform apply -target=aws_route53_zone.site`.
-   Then set the `name_servers` output at the lflauto.com registrar. ACM can't validate the
-   certificate until that's done. If the domain has email (MX records), copy them into the new zone first.
-3. **Create everything else:** `terraform apply`. DNS isn't changed yet, because `point_dns_to_cloudfront = false`.
-4. **Pick the Free plan:** in the CloudFront console, open each distribution and choose the
+1. **Configure:** `cd infra/terraform && cp terraform.tfvars.example terraform.tfvars`, then set `budget_email`
+   and a unique `bucket_name`.
+2. **Plan:** run `terraform init && terraform validate && terraform plan`. This only shows the changes; nothing happens yet.
+3. **Create the certificates:** `terraform apply -target=aws_acm_certificate.site`, then
+   `terraform output external_dns_certificate_records`. In **Namecheap → lflauto.com → Advanced DNS**, add each one
+   as a **CNAME**. For the host, use the name without the trailing `.lflauto.com.`. lflauto.co.uk validates by itself in Route 53.
+4. **Create everything else:** `terraform apply`. It waits until the Namecheap records validate the certificate,
+   which usually takes 5 to 30 minutes. DNS for the live sites isn't changed yet.
+5. **Pick the Free plan:** in the CloudFront console, open each distribution and choose the
    **Free** flat-rate pricing plan. Terraform ignores the WAF web ACL that the console attaches.
-5. **Connect GitHub:** add the `github_variables` output as repository **variables** (Settings → Secrets and
+6. **Connect GitHub:** add the `github_variables` output as repository **variables** (Settings → Secrets and
    variables → Actions → Variables). Also add `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`,
    and optionally `GA_MEASUREMENT_ID_UK` and `GA_MEASUREMENT_ID_GLOBAL`. Then re-run the workflow on `main`.
-6. **Test** on the `cloudfront_test_urls` output. Those hostnames skip the geo redirect, so you see each build as it is.
-7. **Cut over:** set `point_dns_to_cloudfront = true` and run `terraform apply`. The apex and www records then
-   point at CloudFront. To roll back, set it to `false` and restore the old A record.
-8. **Clean up after a week:** once traffic looks right, stop and then terminate the old EC2 instance, release its IP,
-   and delete the Docker Hub image. Check nothing else (such as `geoapp`) still runs there first.
+7. **Test** on the `cloudfront_test_urls` output. Those hostnames skip the geo redirect, so you see each build as it is.
+8. **Turn on budget filtering, about a day after step 4:** set `activate_cost_allocation_tag = true` and
+   run `terraform apply`. Until then, the budget filter matches nothing, so the alert can't fire.
+9. **Cut over:**
+   - **lflauto.co.uk (Route 53):** set `point_dns_to_cloudfront = true` and run `terraform apply`. To roll back, set it
+     to `false` and restore the old A record.
+   - **lflauto.com (Namecheap):** add the records from `terraform output external_dns_site_records`: an **ALIAS**
+     record for `@` and a **CNAME** for `www`. Remove any old `@`/`www` A, CNAME or URL-redirect records first.
+     Leave the MX, SPF and other email records as they are.
+10. **Clean up after a week:** once traffic looks right, stop and then terminate the old EC2 instance, release its IP,
+    and delete the Docker Hub image. Check nothing else (such as `geoapp`) still runs there first.
 
 ## Everyday changes
 

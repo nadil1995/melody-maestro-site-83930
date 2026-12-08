@@ -13,18 +13,25 @@ variable "bucket_name" {
 variable "sites" {
   description = "One entry per site. The key is the build folder in S3 (matches VITE_REGION)."
   type = map(object({
-    domain      = string # apex domain, e.g. lflauto.co.uk
-    create_zone = bool   # false = the Route 53 hosted zone already exists in this account
+    domain = string # apex domain, e.g. lflauto.co.uk
+    # Where the domain's DNS lives:
+    #   "route53"     - an existing Route 53 hosted zone in this account
+    #   "route53-new" - create a Route 53 hosted zone (then set its name servers at the registrar)
+    #   "external"    - another DNS provider (e.g. Namecheap); Terraform prints the records to add there
+    dns = string
   }))
   default = {
-    # Assumes lflauto.co.uk's DNS is already in Route 53 (the current EC2 site) and lflauto.com is new.
-    uk     = { domain = "lflauto.co.uk", create_zone = false }
-    global = { domain = "lflauto.com", create_zone = true }
+    uk     = { domain = "lflauto.co.uk", dns = "route53" }  # zone already in Route 53
+    global = { domain = "lflauto.com", dns = "external" }   # Namecheap DNS, keeps Namecheap email working
+  }
+  validation {
+    condition     = alltrue([for s in values(var.sites) : contains(["route53", "route53-new", "external"], s.dns)])
+    error_message = "sites[*].dns must be \"route53\", \"route53-new\" or \"external\"."
   }
 }
 
 variable "point_dns_to_cloudfront" {
-  description = "The cut-over switch. false = DNS is left alone (test on the cloudfront.net URLs). true = apex and www records point at CloudFront, replacing existing A/AAAA records."
+  description = "The cut-over switch for Route 53 domains. false = DNS is left alone (test on the cloudfront.net URLs). true = apex and www records point at CloudFront, replacing existing A/AAAA records. External DNS is changed by hand at the provider."
   type        = bool
   default     = false
 }
@@ -45,6 +52,12 @@ variable "budget_limit_usd" {
   description = "Monthly budget. AWS Budgets works in USD; 4 USD is about 3 GBP."
   type        = string
   default     = "4"
+}
+
+variable "activate_cost_allocation_tag" {
+  description = "Activate the Project tag for cost allocation so the budget counts only lflauto resources. Set true about a day after the first apply."
+  type        = bool
+  default     = false
 }
 
 variable "budget_email" {
