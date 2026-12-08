@@ -3,6 +3,7 @@ import { Music } from "lucide-react";
 import heroImage from "@/assets/hero-flute.jpg";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { region } from "@/config/region";
 
 const Hero = () => {
   const ref = useRef(null);
@@ -79,7 +80,7 @@ const Hero = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.5 }}
           >
-            Expert Western flute and Indian flute lessons in Croydon, London & Surrey. Bridging classical traditions through performance and dedicated music education
+            {region.heroTagline}
           </motion.p>
 
           <motion.div

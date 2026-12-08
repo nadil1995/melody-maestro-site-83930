@@ -1,167 +1,88 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 
-export interface PageView {
-  page: string;
-  timestamp: number;
-  userAgent: string;
-  referrer: string;
+/**
+ * Site analytics via Google Analytics 4.
+ *
+ * Set VITE_GA_MEASUREMENT_ID (one GA4 web stream per domain) at build time to turn it on.
+ * Without it, every call here is a no-op. No names, emails or messages are ever sent.
+ */
+
+type Gtag = (...args: unknown[]) => void;
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: Gtag;
+  }
 }
 
-export interface FormSubmission {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-  timestamp: number;
-}
-
-export interface UserAction {
-  action: string;
-  page: string;
-  timestamp: number;
-  details?: string;
-}
-
-interface AnalyticsData {
-  pageViews: PageView[];
-  formSubmissions: FormSubmission[];
-  userActions: UserAction[];
-  sessionStart: number;
-  totalSessions: number;
-}
+const MEASUREMENT_ID: string | undefined = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
 interface AnalyticsContextType {
   trackPageView: (page: string) => void;
-  trackFormSubmission: (data: Omit<FormSubmission, 'timestamp'>) => void;
-  trackUserAction: (action: string, page: string, details?: string) => void;
-  getAnalytics: () => AnalyticsData;
-  clearAnalytics: () => void;
+  /** Records that a contact form was sent. `formId` is a fixed label, never user input. */
+  trackFormSubmission: (formId: string) => void;
+  trackUserAction: (action: string, page: string) => void;
 }
 
 const AnalyticsContext = createContext<AnalyticsContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lflauto_analytics';
+const loadGtag = (id: string) => {
+  if (window.gtag) return;
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
 
-const getStoredAnalytics = (): AnalyticsData => {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored);
-    }
-  } catch (error) {
-    console.error('Error loading analytics:', error);
-  }
-
-  return {
-    pageViews: [],
-    formSubmissions: [],
-    userActions: [],
-    sessionStart: Date.now(),
-    totalSessions: 0,
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    // gtag.js expects the `arguments` object itself.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
   };
+  window.gtag("js", new Date());
+  // Page views are sent manually on route change (single-page app).
+  window.gtag("config", id, { send_page_view: false });
 };
 
-const saveAnalytics = (data: AnalyticsData) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (error) {
-    console.error('Error saving analytics:', error);
-  }
+const send = (...args: unknown[]) => {
+  if (MEASUREMENT_ID && window.gtag) window.gtag(...args);
 };
 
 export const AnalyticsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [analytics, setAnalytics] = useState<AnalyticsData>(getStoredAnalytics);
-
-  // Initialize session
   useEffect(() => {
-    const storedData = getStoredAnalytics();
-    const newSession = {
-      ...storedData,
-      sessionStart: Date.now(),
-      totalSessions: storedData.totalSessions + 1,
-    };
-    setAnalytics(newSession);
-    saveAnalytics(newSession);
+    if (MEASUREMENT_ID) loadGtag(MEASUREMENT_ID);
   }, []);
 
-  // Save analytics whenever it changes
-  useEffect(() => {
-    saveAnalytics(analytics);
-  }, [analytics]);
+  const trackPageView = useCallback((page: string) => {
+    send("event", "page_view", {
+      page_title: page,
+      page_location: window.location.href,
+      page_path: window.location.pathname,
+    });
+  }, []);
 
-  const trackPageView = (page: string) => {
-    const pageView: PageView = {
-      page,
-      timestamp: Date.now(),
-      userAgent: navigator.userAgent,
-      referrer: document.referrer,
-    };
+  const trackFormSubmission = useCallback((formId: string) => {
+    send("event", "generate_lead", { form_id: formId });
+  }, []);
 
-    setAnalytics((prev) => ({
-      ...prev,
-      pageViews: [...prev.pageViews, pageView],
-    }));
-  };
+  const trackUserAction = useCallback((action: string, page: string) => {
+    send("event", action, { page });
+  }, []);
 
-  const trackFormSubmission = (data: Omit<FormSubmission, 'timestamp'>) => {
-    const submission: FormSubmission = {
-      ...data,
-      timestamp: Date.now(),
-    };
-
-    setAnalytics((prev) => ({
-      ...prev,
-      formSubmissions: [...prev.formSubmissions, submission],
-    }));
-  };
-
-  const trackUserAction = (action: string, page: string, details?: string) => {
-    const userAction: UserAction = {
-      action,
-      page,
-      timestamp: Date.now(),
-      details,
-    };
-
-    setAnalytics((prev) => ({
-      ...prev,
-      userActions: [...prev.userActions, userAction],
-    }));
-  };
-
-  const getAnalytics = () => analytics;
-
-  const clearAnalytics = () => {
-    const freshData: AnalyticsData = {
-      pageViews: [],
-      formSubmissions: [],
-      userActions: [],
-      sessionStart: Date.now(),
-      totalSessions: 0,
-    };
-    setAnalytics(freshData);
-    saveAnalytics(freshData);
-  };
-
-  return (
-    <AnalyticsContext.Provider
-      value={{
-        trackPageView,
-        trackFormSubmission,
-        trackUserAction,
-        getAnalytics,
-        clearAnalytics,
-      }}
-    >
-      {children}
-    </AnalyticsContext.Provider>
+  const value = useMemo(
+    () => ({ trackPageView, trackFormSubmission, trackUserAction }),
+    [trackPageView, trackFormSubmission, trackUserAction],
   );
+
+  return <AnalyticsContext.Provider value={value}>{children}</AnalyticsContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAnalytics = () => {
   const context = useContext(AnalyticsContext);
   if (!context) {
-    throw new Error('useAnalytics must be used within AnalyticsProvider');
+    throw new Error("useAnalytics must be used within AnalyticsProvider");
   }
   return context;
 };

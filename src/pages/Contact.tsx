@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import emailjs from '@emailjs/browser';
 import { useAnalytics } from "@/contexts/AnalyticsContext";
+import { region } from "@/config/region";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
 
@@ -14,7 +15,7 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 const Contact = () => {
   usePageTracking("Contact");
   const { toast } = useToast();
-  const { trackFormSubmission, trackUserAction } = useAnalytics();
+  const { trackFormSubmission } = useAnalytics();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -55,14 +56,7 @@ const Contact = () => {
         publicKey
       );
 
-      trackFormSubmission({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        message: formData.message,
-      });
-
-      trackUserAction('Form Submitted', 'Contact', `${formData.name} - ${formData.email}`);
+      trackFormSubmission("contact-page");
 
       toast({
         title: "Message Sent!",
@@ -74,7 +68,7 @@ const Contact = () => {
       console.error('Email sending failed:', error);
       toast({
         title: "Failed to Send",
-        description: "There was an error sending your message. Please try again or email directly at madhuhettiarachchi4@gmail.com",
+        description: `There was an error sending your message. Please try again or email directly at ${region.contact.email}`,
         variant: "destructive"
       });
     } finally {
@@ -150,7 +144,7 @@ const Contact = () => {
                         type="tel"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+44 7XXX XXX XXX"
+                        placeholder={region.contact.phonePlaceholder}
                         className="bg-background"
                       />
                     </div>

@@ -1,4 +1,9 @@
-import { Music, Facebook, Instagram, Youtube, Twitter, Linkedin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Music, Facebook, Youtube, Globe } from "lucide-react";
+import { otherRegion } from "@/config/region";
+
+// `?lf_site=stay` tells the CloudFront geo-redirect to remember this choice.
+const switchHref = `${otherRegion.siteUrl}/?lf_site=stay`;
 
 const Footer = () => {
   return (
@@ -20,19 +25,19 @@ const Footer = () => {
               <h3 className="font-playfair text-lg font-bold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="#about" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                  <Link to="/about" className="text-secondary-foreground/80 hover:text-accent transition-colors">
                     About
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#services" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                  <Link to="/#services" className="text-secondary-foreground/80 hover:text-accent transition-colors">
                     Services
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#contact" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                  <Link to="/contact" className="text-secondary-foreground/80 hover:text-accent transition-colors">
                     Contact
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -59,15 +64,6 @@ const Footer = () => {
                 >
                   <Facebook className="w-5 h-5" />
                 </a>
-                {/* <a 
-                  href="https://instagram.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
-                  aria-label="Instagram"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a> */}
                 <a 
                   href="https://www.youtube.com/@l_fl_auto" 
                   target="_blank" 
@@ -77,30 +73,21 @@ const Footer = () => {
                 >
                   <Youtube className="w-5 h-5" />
                 </a>
-                {/* <a 
-                  href="https://twitter.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
-                  aria-label="Twitter"
-                >
-                  <Twitter className="w-5 h-5" />
-                </a> */}
-                {/* <a 
-                  href="https://linkedin.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a> */}
               </div>
             </div>
           </div>
 
           <div className="border-t border-secondary-foreground/20 pt-8 text-center text-sm text-secondary-foreground/60">
             <p>&copy; {new Date().getFullYear()} Professional Flautist. All rights reserved.</p>
+            <p className="mt-3">
+              <a
+                href={switchHref}
+                className="inline-flex items-center gap-1 text-secondary-foreground/80 hover:text-accent transition-colors"
+              >
+                <Globe className="w-4 h-4" />
+                Go to the {otherRegion.switcherLabel}
+              </a>
+            </p>
           </div>
         </div>
       </div>

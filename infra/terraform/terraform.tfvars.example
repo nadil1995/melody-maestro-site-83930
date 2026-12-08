@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored.
+budget_email = "you@example.com"
+
+# bucket_name must be globally unique across AWS.
+# bucket_name = "lflauto-site"
+
+# Which Route 53 zones already exist (create_zone = false) and which to create:
+# sites = {
+#   uk     = { domain = "lflauto.co.uk", create_zone = false }
+#   global = { domain = "lflauto.com", create_zone = true }
+# }
+
+# Set false if the account already has a GitHub OIDC provider:
+# create_github_oidc_provider = false
+
+# The cut-over switch. Leave false until both cloudfront.net test URLs look right.
+# point_dns_to_cloudfront = true

@@ -3,6 +3,7 @@ import { Music, BookOpen, Users, Clock, HeartPulse } from "lucide-react";
 import musicNotesImg from "@/assets/music-notes.jpg";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { region } from "@/config/region";
 
 const Services = () => {
   const ref = useRef(null);
@@ -24,13 +25,13 @@ const Services = () => {
     {
       icon: Music,
       title: "Western Flute Lessons",
-      description: "Comprehensive flute instruction in Croydon, London & Surrey for all skill levels, covering Western classical flute techniques",
+      description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels, covering Western classical flute techniques`,
       features: ["Technique development", "Repertoire building", "Performance preparation", "Breath control mastery"]
     },
       {
       icon: Music,
       title: "Indian Flute Lessons",
-      description: "Comprehensive flute instruction in Croydon, London & Surrey for all skill levels, covering Indian Bamboo flute and Indian flute (Bansuri) techniques",
+      description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels, covering Indian Bamboo flute and Indian flute (Bansuri) techniques`,
       features: ["Technique development", "Repertoire building", "Performance preparation", "Breath control mastery"]
     },
     {

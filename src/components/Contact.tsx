@@ -8,10 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, useScroll, useTransform } from "framer-motion";
 import emailjs from '@emailjs/browser';
 import { useAnalytics } from "@/contexts/AnalyticsContext";
+import { region } from "@/config/region";
 
 const Contact = () => {
   const { toast } = useToast();
-  const { trackFormSubmission, trackUserAction } = useAnalytics();
+  const { trackFormSubmission } = useAnalytics();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -75,14 +76,7 @@ phone: formData.phone,
 
 
       // Track form submission in analytics
-      trackFormSubmission({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        message: formData.message,
-      });
-
-      trackUserAction('Form Submitted', 'Contact', `${formData.name} - ${formData.email}`);
+      trackFormSubmission("home-contact");
 
       toast({
         title: "Message Sent!",
@@ -95,7 +89,7 @@ phone: formData.phone,
       console.error('Email sending failed:', error);
       toast({
         title: "Failed to Send",
-        description: "There was an error sending your message. Please try again or email directly at madhuhettiarachchi4@gmail.com",
+        description: `There was an error sending your message. Please try again or email directly at ${region.contact.email}`,
         variant: "destructive"
       });
     } finally {
@@ -180,7 +174,7 @@ phone: formData.phone,
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+1 (555) 000-0000"
+                    placeholder={region.contact.phonePlaceholder}
                     className="bg-card"
                   />
                 </div>
@@ -232,19 +226,21 @@ phone: formData.phone,
                       </div>
                       <div>
                         <h4 className="font-semibold mb-1">Email</h4>
-                        <p className="text-muted-foreground">madhuhettiarachchi4@gmail.com </p>
+                        <p className="text-muted-foreground">{region.contact.email}</p>
                       </div>
                     </div>
 
-                    {/* <div className="flex items-start gap-4 mb-6">
-                    <div className="bg-accent/10 p-3 rounded-lg">
-                      <Phone className="w-5 h-5 text-accent" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold mb-1">Phone</h4>
-                      <p className="text-muted-foreground">+44 7424 912 990</p>
-                    </div>
-                  </div> */}
+                    {region.contact.phone && (
+                      <div className="flex items-start gap-4 mb-6">
+                        <div className="bg-accent/10 p-3 rounded-lg">
+                          <Phone className="w-5 h-5 text-accent" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold mb-1">Phone</h4>
+                          <p className="text-muted-foreground">{region.contact.phone}</p>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex items-start gap-4">
                       <div className="bg-secondary/10 p-3 rounded-lg">
@@ -252,7 +248,7 @@ phone: formData.phone,
                       </div>
                       <div>
                         <h4 className="font-semibold mb-1">Location</h4>
-                        <p className="text-muted-foreground">Serving Croydon, London, Surrey and surrounding areas. Online lessons available worldwide</p>
+                        <p className="text-muted-foreground">{region.serviceArea}</p>
                       </div>
                     </div>
                   </CardContent>
