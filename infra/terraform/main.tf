@@ -1,7 +1,10 @@
 locals {
-  # Every hostname, mapped to its site key: apex and www for each site.
+  route53_sites  = { for k, s in var.sites : k => s if s.dns != "external" }
+  external_sites = { for k, s in var.sites : k => s if s.dns == "external" }
+
+  # Every Route 53 hostname, mapped to its site key: apex and www.
   hostnames = merge([
-    for key, site in var.sites : {
+    for key, site in local.route53_sites : {
       (site.domain)          = key
       ("www.${site.domain}") = key
     }
@@ -76,20 +79,20 @@ resource "aws_s3_bucket_policy" "site" {
 # ------------------------------------------------------------ Route 53 -----
 
 resource "aws_route53_zone" "site" {
-  for_each = { for k, s in var.sites : k => s if s.create_zone }
+  for_each = { for k, s in var.sites : k => s if s.dns == "route53-new" }
   name     = each.value.domain
 }
 
 data "aws_route53_zone" "site" {
-  for_each     = { for k, s in var.sites : k => s if !s.create_zone }
+  for_each     = { for k, s in var.sites : k => s if s.dns == "route53" }
   name         = each.value.domain
   private_zone = false
 }
 
 locals {
   zone_id = {
-    for key, s in var.sites :
-    key => s.create_zone ? aws_route53_zone.site[key].zone_id : data.aws_route53_zone.site[key].zone_id
+    for key, s in local.route53_sites :
+    key => s.dns == "route53-new" ? aws_route53_zone.site[key].zone_id : data.aws_route53_zone.site[key].zone_id
   }
 }
 
@@ -118,7 +121,7 @@ resource "aws_route53_record" "cert_validation" {
           record = dvo.resource_record_value
         }
       ]
-    ]) : item.id => item
+    ]) : item.id => item if contains(keys(local.route53_sites), item.site)
   }
   zone_id         = local.zone_id[each.value.site]
   name            = each.value.name
@@ -132,9 +135,13 @@ resource "aws_acm_certificate_validation" "site" {
   for_each        = var.sites
   provider        = aws.us_east_1
   certificate_arn = aws_acm_certificate.site[each.key].arn
-  validation_record_fqdns = [
+  # External DNS: no FQDNs to hand over; this waits until the records added at the provider validate.
+  validation_record_fqdns = each.value.dns == "external" ? null : [
     for id, r in aws_route53_record.cert_validation : r.fqdn if startswith(id, "${each.key}-")
   ]
+  timeouts {
+    create = "2h"
+  }
 }
 
 # ---------------------------------------------------------- CloudFront -----
