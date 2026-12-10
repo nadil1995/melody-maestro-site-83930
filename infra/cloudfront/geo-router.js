@@ -3,8 +3,8 @@
 //
 // 1. Sends apex-domain requests to www (301).
 // 2. Sends visitors to the site for their country (302):
-//      UK visitors on lflauto.com   -> lflauto.co.uk
-//      other visitors on .co.uk     -> lflauto.com
+//      visitors in Sri Lanka on lflauto.co.uk -> lflauto.com   (classes and events in Sri Lanka)
+//      everyone else on lflauto.com           -> lflauto.co.uk (online lessons, worldwide)
 //    Search engine crawlers, and visitors who picked a site with the footer
 //    switcher (?lf_site=stay, then remembered in a cookie), are never redirected.
 // 3. Maps page routes to their prerendered files: / -> /index.html,
@@ -17,7 +17,7 @@
 
 // ---- Settings -------------------------------------------------------------
 var GEO_REDIRECTS_ENABLED = true;
-var UK_COUNTRIES = ['GB', 'IM', 'JE', 'GG'];
+var SRI_LANKA_COUNTRIES = ['LK'];
 var SITES = {
     uk: 'www.lflauto.co.uk',
     global: 'www.lflauto.com'
@@ -110,10 +110,10 @@ function handler(event) {
     var country = headers['cloudfront-viewer-country'] ? headers['cloudfront-viewer-country'].value : '';
 
     if (GEO_REDIRECTS_ENABLED && site && country && !chosen && !BOT_PATTERN.test(ua)) {
-        var inUk = UK_COUNTRIES.indexOf(country) !== -1;
+        var inSriLanka = SRI_LANKA_COUNTRIES.indexOf(country) !== -1;
         var target = null;
-        if (site === 'uk' && !inUk) target = SITES.global;
-        if (site === 'global' && inUk) target = SITES.uk;
+        if (site === 'uk' && inSriLanka) target = SITES.global;
+        if (site === 'global' && !inSriLanka) target = SITES.uk;
         if (target) {
             return redirect(302, 'https://' + target + request.uri + buildQuery(query, null));
         }

@@ -19,20 +19,24 @@ const Services = () => {
     title: string;
     description: string;
     features: string[];
+    /** Only shown on the site with in-person services (Sri Lanka). */
+    inPersonOnly?: boolean;
   }> = [
-    {      icon: Theater,
+    {
+      icon: Theater,
       title: "Event Performances",
       description: "Live flute performances including weddings, special occasions, corporate events, and private parties",
-      features: ["Performs Bollywood, pop, fusion music, and popular Western melodies with backing tracks.", "_Optional tabla, drums, bass guitar, percussion, and sitar accompaniment available._", "Customisable set lists with solo and ensemble performance options."]
+      features: [
+        "Performs Bollywood, pop, fusion music, and popular Western melodies.",
+        "Customisable set lists with solo and ensemble performance options.",
+      ],
+      inPersonOnly: true,
     },
-
-//  Optional tabla, drums, bass guitar, percussion, and sitar accompaniment available. Customisable set lists with solo and ensemble performance options.
-     {
+    {
       icon: HeartPulse,
-      title: "Mindfulness sessions ",
-      description: "Experience the benefit of Indian raag based music to reduce stress and enhance well-being",
-      features: ["Guided listening sessions", "Mindfulness practices", "Personalized music selection"]
-      
+      title: "Mindfulness Sessions",
+      description: "Experience the benefit of Indian raag based live flute music to reduce stress and enhance well-being",
+      features: [],
     },
     {
       icon: Music,
@@ -40,11 +44,11 @@ const Services = () => {
       description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels.`,
       features: ["Technique development", "Classical music repertoire building", "Pop song training", "ABRSM & Trinity exam Training"]
     },
-      {
+    {
       icon: Music,
       title: "Indian Flute Lessons",
       description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels, covering Indian Bamboo flute and Indian flute (Bansuri) techniques`,
-      features: ["Technique development", "North Indian raag repertoire building", "Bollywood music training", "Visharad exam preparation"] 
+      features: ["Technique development", "North Indian raag repertoire building", "Bollywood music training", "Visharad exam preparation"]
     },
     {
       icon: BookOpen,
@@ -52,13 +56,13 @@ const Services = () => {
       description: "Build a strong foundation in music theory to enhance your understanding and performance",
       features: ["Harmony and composition", "Music history and context", "ABRSM & Trinity exam preparation"]
     },
-     {
+    {
       icon: BookOpen,
       title: "Indian Music Theory",
       description: "Build a strong foundation in Indian music theory to enhance your understanding and performance",
       features: ["North Indian Raag knowledge", "Indian Music history and context", "Visharad exam preparation"]
     }
-  ];
+  ].filter((service) => region.inPerson || !service.inPersonOnly);
 
   return (
     <section id="services" className="py-24 bg-muted/30 relative overflow-hidden" ref={ref}>
@@ -107,6 +111,7 @@ const Services = () => {
                     <CardTitle className="font-heading text-2xl font-semibold">{service.title}</CardTitle>
                     <CardDescription className="text-base">{service.description}</CardDescription>
                   </CardHeader>
+                  {service.features.length > 0 && (
                   <CardContent>
                     <ul className="space-y-2">
                       {service.features.map((feature, idx) => {
@@ -121,6 +126,7 @@ const Services = () => {
                       })}
                     </ul>
                   </CardContent>
+                  )}
                 </Card>
               </motion.div>
             ))}
@@ -150,8 +156,10 @@ const Services = () => {
                   </h3>
                   <p className="text-muted-foreground mb-4">
                     Lessons are tailored to your individual goals, whether you're a beginner discovering
-                    the flute or an advanced student preparing for performances. Both in-person and online
-                    sessions available.
+                    the flute or an advanced student preparing for performances.{" "}
+                    {region.inPerson
+                      ? "Both in-person and online sessions available."
+                      : "All lessons are live online, at times that suit your time zone."}
                   </p>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-center gap-2">

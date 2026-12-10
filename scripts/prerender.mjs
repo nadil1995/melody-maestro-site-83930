@@ -119,13 +119,13 @@ const STATIC_PAGES = [
     path: "/about",
     title: "About Lashikala Hettiarachchi | Flautist & Composer | LTCL Qualified",
     description:
-      "Meet Lashikala Hettiarachchi — LTCL & Visharad qualified flautist and composer based in Croydon, UK. Master's in Music Management, member of Just Flute Orchestra UK and Viraaga Orchestra.",
+      "Meet Lashikala Hettiarachchi — MA, LTCL & Visharad qualified Sri Lankan flautist and composer. Principal Flautist, National Youth Award winner, and orchestral player in Sri Lanka and the UK.",
   },
   {
     path: "/portfolio",
     title: "Performances & Portfolio | Lashikala Hettiarachchi, Flautist",
     description:
-      "Explore recent performances, concerts, and collaborations by Sri Lankan flautist Lashikala Hettiarachchi across the UK and internationally.",
+      "Explore recent performances, concerts, and collaborations by Sri Lankan flautist Lashikala Hettiarachchi in Sri Lanka, the UK and internationally.",
   },
   {
     path: "/awards",
@@ -137,13 +137,13 @@ const STATIC_PAGES = [
     path: "/gallery",
     title: "Photo Gallery | Lashikala Hettiarachchi, Flautist",
     description:
-      "Photo gallery of performances, teaching, and musical events featuring flautist Lashikala Hettiarachchi in Croydon, London and beyond.",
+      "Photo gallery of performances, teaching, and musical events featuring flautist Lashikala Hettiarachchi in Sri Lanka, the UK and beyond.",
   },
   {
     path: "/contact",
     title: "Contact | Book Flute Lessons or a Performance | Lflauto",
     description:
-      "Get in touch to book flute lessons in Croydon, London & Surrey, or enquire about live flute performances for weddings and events.",
+      "Get in touch to book live online flute lessons from anywhere in the world, or classes and event performances in Sri Lanka.",
   },
   {
     path: "/blog",
