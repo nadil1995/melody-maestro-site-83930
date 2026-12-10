@@ -1,26 +1,24 @@
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import MyWork from "@/components/mywork";
+import News from "@/components/News";
+import RecentArticles from "@/components/RecentArticles";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
 import { usePageTracking } from "@/hooks/usePageTracking";
+import { useCanonical } from "@/hooks/useCanonical";
 
 const Index = () => {
   usePageTracking("Home");
-  const { hash } = useLocation();
-
-  // Support links like /#services from other pages.
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
-  }, [hash]);
+  useCanonical("/");
 
   return (
     <div className="min-h-screen pt-16">
       <Hero />
       <Services />
       <MyWork />
+      <News />
+      <RecentArticles />
       <Contact />
       <Footer />
     </div>

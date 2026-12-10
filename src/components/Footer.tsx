@@ -1,11 +1,17 @@
+import { Music, Facebook, Instagram, Youtube, Twitter, Linkedin, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Music, Facebook, Youtube, Globe } from "lucide-react";
 import { otherRegion } from "@/config/region";
 
-// `?lf_site=stay` tells the CloudFront geo-redirect to remember this choice.
+// ?lf_site=stay tells the edge router this visitor chose that site on purpose.
 const switchHref = `${otherRegion.siteUrl}/?lf_site=stay`;
 
 const Footer = () => {
+  const navLinks = [
+    { name: "About", path: "/about" },
+    // { name: "Services", path: "/services" },
+    { name: "Contact", path: "/contact" },
+  ];
+
   return (
     <footer className="bg-secondary text-secondary-foreground py-12">
       <div className="container mx-auto px-4">
@@ -24,31 +30,35 @@ const Footer = () => {
             <div>
               <h3 className="font-playfair text-lg font-bold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
-                <li>
-                  <Link to="/about" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/#services" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    Services
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    Contact
-                  </Link>
-                </li>
+                {navLinks.map((link) => (
+                  <li key={link.path}>
+                    <Link to={link.path} className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div>
               <h3 className="font-playfair text-lg font-bold mb-4">Services</h3>
-              <ul className="space-y-2 text-sm text-secondary-foreground/80">
-                <li>Flute Lessons</li>
-                <li>Music Theory</li>
-                <li>Performance Coaching</li>
-                <li>Group Workshops</li>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link to="/western-flute-lessons-london" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                    Western Flute Lessons London
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/bansuri-lessons-croydon" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                    Bansuri Lessons Croydon
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/flute-performance-events" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                    Event Performances
+                  </Link>
+                </li>
+                <li className="text-secondary-foreground/80">Music Theory</li>
               </ul>
             </div>
 
@@ -64,6 +74,15 @@ const Footer = () => {
                 >
                   <Facebook className="w-5 h-5" />
                 </a>
+                {/* <a 
+                  href="https://instagram.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
+                  aria-label="Instagram"
+                >
+                  <Instagram className="w-5 h-5" />
+                </a> */}
                 <a 
                   href="https://www.youtube.com/@l_fl_auto" 
                   target="_blank" 
@@ -73,12 +92,32 @@ const Footer = () => {
                 >
                   <Youtube className="w-5 h-5" />
                 </a>
+                {/* <a 
+                  href="https://twitter.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
+                  aria-label="Twitter"
+                >
+                  <Twitter className="w-5 h-5" />
+                </a> */}
+                {/* <a 
+                  href="https://linkedin.com" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-secondary-foreground/80 hover:text-accent transition-colors"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin className="w-5 h-5" />
+                </a> */}
+                
+       
               </div>
             </div>
           </div>
 
           <div className="border-t border-secondary-foreground/20 pt-8 text-center text-sm text-secondary-foreground/60">
-            <p>&copy; {new Date().getFullYear()} Professional Flautist. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} Lflauto. All rights reserved.</p>
             <p className="mt-3">
               <a
                 href={switchHref}

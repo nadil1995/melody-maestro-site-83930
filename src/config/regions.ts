@@ -67,7 +67,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
       geo: { region: "GB-LND", placename: "Croydon, London", position: "51.376165;-0.098234" },
     },
     heroTagline:
-      "Expert Western flute and Indian flute lessons in Croydon, London & Surrey. Bridging classical traditions through performance and dedicated music education",
+      "Sri Lankan flautist, and teacher based in the UK. Offering Western and Indian flute lessons in Croydon, London & Surrey. LTCL & Visharad qualified. Available for performances, private tuition, & flute-based mindfulness sessions.",
     serviceArea:
       "Serving Croydon, London, Surrey and surrounding areas. Online lessons available worldwide",
     lessonArea: "in Croydon, London & Surrey",
@@ -104,7 +104,7 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
       ogLocale: "en_US",
     },
     heroTagline:
-      "Expert Western flute and Indian flute lessons online, for students in Sri Lanka and around the world. Bridging classical traditions through performance and dedicated music education",
+      "Sri Lankan flautist and teacher, LTCL & Visharad qualified. Offering Western and Indian (bansuri) flute lessons online for students in Sri Lanka and around the world. Available for performances, private tuition, & flute-based mindfulness sessions.",
     serviceArea: "Online lessons for students in Sri Lanka and worldwide",
     lessonArea: "online, for students in Sri Lanka and worldwide,",
     contact: {

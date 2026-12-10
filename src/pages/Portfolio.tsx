@@ -1,49 +1,44 @@
 import { useEffect, useState } from "react";
-import { Music, Award, Calendar } from "lucide-react";
+import { Music, Calendar } from "lucide-react";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
+import { useSEO } from "@/hooks/useSEO";
 
 const Portfolio = () => {
-  usePageTracking("Portfolio");
+  usePageTracking("Performances");
+  useSEO({
+    title: "Performances & Portfolio | Lashikala Hettiarachchi, Flautist",
+    description:
+      "Explore recent performances, concerts, and collaborations by Sri Lankan flautist Lashikala Hettiarachchi across the UK and internationally.",
+    path: "/portfolio",
+  });
 
-  const [performances, setPerformances] = useState([]);
-  const [achievements, setAchievements] = useState([]);
+  const [performances, setPerformances] = useState<Record<string, string>[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const S3_BASE = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com`;
+
+  const sortByDate = (arr: Record<string, string>[]) =>
+    [...arr].sort((a, b) => {
+      const da = new Date(a.date || "").getTime();
+      const db = new Date(b.date || "").getTime();
+      if (isNaN(da) && isNaN(db)) return 0;
+      if (isNaN(da)) return 1;
+      if (isNaN(db)) return -1;
+      return db - da;
+    });
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Replace these with your published CSV links or API endpoints
-        const perfRes = await fetch("https://docs.google.com/spreadsheets/d/e/2PACX-1vSm7_VKWjou_53pSM0zc1M1FRP0GeduboWNrAfhmFjrAlmTC3UPHgJy_MHKACH8dvVTwgNctjqvwqSH/pub?output=csv");
-        const achRes = await fetch("https://docs.google.com/spreadsheets/d/e/2PACX-1vSm7_VKWjou_53pSM0zc1M1FRP0GeduboWNrAfhmFjrAlmTC3UPHgJy_MHKACH8dvVTwgNctjqvwqSH/pub?output=csv");
-
-        const perfText = await perfRes.text();
-        const achText = await achRes.text();
-
-        // Parse CSV manually (simple split logic)
-        const parseCSV = (str) => {
-          const [header, ...rows] = str.trim().split("\n").map(r => r.split(","));
-          return rows.map(row =>
-            Object.fromEntries(header.map((key, i) => [key.trim(), row[i]?.trim()]))
-          );
-        };
-
-        const performancesData = parseCSV(perfText);
-        const achievementsData = parseCSV(achText).map(r => r.achievement);
-
-        setPerformances(performancesData);
-        setAchievements(achievementsData);
+    fetch(`${S3_BASE}/data/performances.json?t=${Date.now()}`)
+      .then(r => r.ok ? r.json() : [])
+      .catch(() => [])
+      .then((data: Record<string, string>[]) => {
+        setPerformances(sortByDate(data));
         setLoading(false);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        setLoading(false); // Set loading to false even on error
-      }
-    };
-
-    fetchData();
+      });
   }, []);
 
-  if (loading) return <div className="p-10 text-center text-muted-foreground">Loading portfolio...</div>;
+  if (loading) return <div className="p-10 text-center text-muted-foreground">Loading performances...</div>;
 
   return (
     <div className="min-h-screen pt-16 bg-background">
@@ -51,26 +46,36 @@ const Portfolio = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
-              <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">Portfolio</h1>
+              <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">Performances</h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
               <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
-                A collection of performances, collaborations, and achievements throughout my musical journey
+                A collection of performances and collaborations throughout my musical journey
               </p>
             </div>
 
-            {/* Recent Performances */}
-            <div className="mb-16">
-              <h2 className="font-playfair text-3xl font-bold text-foreground mb-8 flex items-center gap-3">
-                <Music className="w-8 h-8 text-primary" />
-                Recent Performances
-              </h2>
-              <div className="grid gap-6">
-                {performances.length > 0 ? (
-                  performances.map((p, index) => (
-                    <div key={index} className="bg-card p-6 rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow">
+            <div className="grid gap-6">
+              {performances.length > 0 ? (
+                performances.map((p, index) => (
+                  <div
+                    key={index}
+                    className="bg-card rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col md:flex-row"
+                  >
+                    {p.image && (
+                      <div className="w-full md:w-32 h-32 bg-muted flex-shrink-0 overflow-hidden">
+                        <img
+                          src={p.image}
+                          alt={p.title}
+                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = "none";
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="p-6 flex flex-col flex-1">
                       <div className="flex items-start justify-between mb-3">
-                        <h3 className="font-playfair text-2xl font-semibold text-foreground">{p.title}</h3>
-                        <span className="text-sm text-muted-foreground flex items-center gap-1">
+                        <h2 className="font-playfair text-2xl font-semibold text-foreground">{p.title}</h2>
+                        <span className="text-sm text-muted-foreground flex items-center gap-1 whitespace-nowrap ml-2">
                           <Calendar className="w-4 h-4" />
                           {p.date}
                         </span>
@@ -78,34 +83,14 @@ const Portfolio = () => {
                       <p className="text-primary font-medium mb-2">{p.venue}</p>
                       <p className="text-foreground/70">{p.description}</p>
                     </div>
-                  ))
-                ) : (
-                  <div className="bg-card p-8 rounded-lg border border-border text-center">
-                    <p className="text-muted-foreground">Performance data will be displayed here soon.</p>
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Achievements */}
-            <div>
-              <h2 className="font-playfair text-3xl font-bold text-foreground mb-8 flex items-center gap-3">
-                <Award className="w-8 h-8 text-accent" />
-                Achievements & Experience
-              </h2>
-              <div className="grid md:grid-cols-2 gap-4">
-                {achievements.length > 0 ? (
-                  achievements.map((a, index) => (
-                    <div key={index} className="bg-card p-6 rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow">
-                      <p className="text-lg text-foreground">{a}</p>
-                    </div>
-                  ))
-                ) : (
-                  <div className="col-span-2 bg-card p-8 rounded-lg border border-border text-center">
-                    <p className="text-muted-foreground">Achievements data will be displayed here soon.</p>
-                  </div>
-                )}
-              </div>
+                ))
+              ) : (
+                <div className="bg-card p-8 rounded-lg border border-border text-center">
+                  <Music className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />
+                  <p className="text-muted-foreground">Performance data will be displayed here soon.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

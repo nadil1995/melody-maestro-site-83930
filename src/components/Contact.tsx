@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +9,11 @@ import { useToast } from "@/hooks/use-toast";
 import { motion, useScroll, useTransform } from "framer-motion";
 import emailjs from '@emailjs/browser';
 import { useAnalytics } from "@/contexts/AnalyticsContext";
-import { region } from "@/config/region";
+import { trackFormSubmissionS3 } from "@/lib/analyticsTracker";
 
 const Contact = () => {
   const { toast } = useToast();
-  const { trackFormSubmission } = useAnalytics();
+  const { trackFormSubmission, trackUserAction } = useAnalytics();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -76,7 +77,22 @@ phone: formData.phone,
 
 
       // Track form submission in analytics
-      trackFormSubmission("home-contact");
+      trackFormSubmission({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+      });
+
+      // Persist to S3 so the admin dashboard sees it from any browser
+      void trackFormSubmissionS3({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+      });
+
+      trackUserAction('Form Submitted', 'Contact', `${formData.name} - ${formData.email}`);
 
       toast({
         title: "Message Sent!",
@@ -230,17 +246,15 @@ phone: formData.phone,
                       </div>
                     </div>
 
-                    {region.contact.phone && (
-                      <div className="flex items-start gap-4 mb-6">
-                        <div className="bg-accent/10 p-3 rounded-lg">
-                          <Phone className="w-5 h-5 text-accent" />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-1">Phone</h4>
-                          <p className="text-muted-foreground">{region.contact.phone}</p>
-                        </div>
-                      </div>
-                    )}
+                    {/* <div className="flex items-start gap-4 mb-6">
+                    <div className="bg-accent/10 p-3 rounded-lg">
+                      <Phone className="w-5 h-5 text-accent" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-1">Phone</h4>
+                      <p className="text-muted-foreground">+44 7424 912 990</p>
+                    </div>
+                  </div> */}
 
                     <div className="flex items-start gap-4">
                       <div className="bg-secondary/10 p-3 rounded-lg">

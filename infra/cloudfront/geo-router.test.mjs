@@ -25,9 +25,14 @@ const req = ({ host = "www.lflauto.co.uk", uri = "/", country, ua = "Mozilla/5.0
 
 const location = (r) => r.headers.location.value;
 
-test("UK visitor on .co.uk is served, and the route is rewritten to index.html", () => {
+test("UK visitor on .co.uk is served the prerendered page file", () => {
   const r = handler(req({ uri: "/about", country: "GB" }));
-  assert.equal(r.uri, "/index.html");
+  assert.equal(r.uri, "/about.html");
+});
+
+test("Nested routes and trailing slashes map to .html files", () => {
+  assert.equal(handler(req({ uri: "/blog/my-post", country: "GB" })).uri, "/blog/my-post.html");
+  assert.equal(handler(req({ uri: "/blog/", country: "GB" })).uri, "/blog.html");
 });
 
 test("Sri Lankan visitor on .co.uk goes to .com, keeping path and query", () => {

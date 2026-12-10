@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,15 +8,21 @@ import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import emailjs from '@emailjs/browser';
 import { useAnalytics } from "@/contexts/AnalyticsContext";
-import { region } from "@/config/region";
+import { trackFormSubmissionS3 } from "@/lib/analyticsTracker";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
-
+import { useSEO } from "@/hooks/useSEO";
 
 const Contact = () => {
   usePageTracking("Contact");
+  useSEO({
+    title: "Contact | Book Flute Lessons or a Performance | Lflauto",
+    description:
+      "Get in touch to book flute lessons in Croydon, London & Surrey, or enquire about live flute performances for weddings and events.",
+    path: "/contact",
+  });
   const { toast } = useToast();
-  const { trackFormSubmission } = useAnalytics();
+  const { trackFormSubmission, trackUserAction } = useAnalytics();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -39,9 +46,15 @@ const Contact = () => {
     setIsSubmitting(true);
 
     try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'VITE_EMAILJS_SERVICE_ID';
-      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'VITE_EMAILJS_TEMPLATE_ID';
-      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'VITE_EMAILJS_PUBLIC_KEY';
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+      // Check if environment variables are configured
+      if (!serviceId || !templateId || !publicKey) {
+        console.error('EmailJS configuration missing. Check environment variables.');
+        throw new Error('EmailJS not configured. Please contact the administrator.');
+      }
 
       await emailjs.send(
         serviceId,
@@ -56,7 +69,22 @@ const Contact = () => {
         publicKey
       );
 
-      trackFormSubmission("contact-page");
+      trackFormSubmission({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+      });
+
+      // Persist to S3 so the admin dashboard sees it from any browser
+      void trackFormSubmissionS3({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+      });
+
+      trackUserAction('Form Submitted', 'Contact', `${formData.name} - ${formData.email}`);
 
       toast({
         title: "Message Sent!",

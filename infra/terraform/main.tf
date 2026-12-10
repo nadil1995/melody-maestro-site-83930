@@ -215,6 +215,19 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
+  # Routes without a prerendered .html file (and any missing object, which a
+  # private S3 bucket reports as 403) get the app shell; React shows the page
+  # or its own not-found screen.
+  dynamic "custom_error_response" {
+    for_each = [403, 404]
+    content {
+      error_code            = custom_error_response.value
+      response_code         = 200
+      response_page_path    = "/index.html"
+      error_caching_min_ttl = 60
+    }
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
