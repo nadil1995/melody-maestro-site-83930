@@ -35,10 +35,10 @@ const About = () => {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
           >
-            <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-2">
+            <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-2">
               Lashikala Hettiarachchi
             </h1>
-            <h2 className="font-playfair text-2xl text-muted-foreground mb-4">
+            <h2 className="font-heading text-2xl text-muted-foreground mb-4">
               Sri Lankan Flautist &amp; Composer based in the UK
             </h2>
             <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto" />
@@ -64,7 +64,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.1 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Education</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Education</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">I hold a Master's degree in International Music Management from the University for the Creative Arts, UK, and a Bachelor's degree from the University of the Visual and Performing Arts, Sri Lanka. My qualifications include the Licentiate of Trinity College London (LTCL) and Visharad from Bhatkhande Sangeet Vidyapith, Lucknow.</p>
               </motion.div>
 
@@ -89,7 +89,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Western Classical Music</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Western Classical Music</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">Currently, I perform as a member of the <a href="https://www.justflutes.com/apps/flute-ensemble-finder/just-flutes-community-flute-choir" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-accent transition-colors">Just Flute Orchestra, UK</a>. My career in Sri Lanka includes serving as Principal Flautist for the Gustav Mahler Society and the National Unity Orchestra, as well as performing with the National Symphony Orchestra as a part-time member. I began my orchestral journey with the Colombo Wind Orchestra and the National Youth Orchestra.</p>
               </motion.div>
               <motion.div
@@ -99,7 +99,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Indian Classical Music</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Indian Classical Music</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">I have been recognized four times by the National Youth Awards (2012, 2015, 2017, and 2019), receiving first place in the North Indian Classical Instrumental - Flute category. This tradition remains central to my artistic practice.</p>
               </motion.div>
               <motion.div
@@ -109,7 +109,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.4 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Light Music &amp; Media</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Light Music &amp; Media</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">I have contributed to Sri Lanka's light music industry, performing as a flautist for television channels including Rupavahini and providing artist backing for various productions. As a member of <a href="https://www.viraagastudio.com/about-us" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-accent transition-colors">Viraaga Orchestra</a> I am dedicated to bring Sri Lankan music for British Sri Lankans who live in the UK.</p>
               </motion.div>
               <motion.div
@@ -119,7 +119,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.5 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Compositions &amp; Arrangements</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Compositions &amp; Arrangements</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">As a composer, I create works that bridge Eastern and Western musical traditions. My original composition "Ambivalence of Life" blends Indian classical ragas with Western harmony, written for flute, violin, viola, and cello. I have also arranged the famous Sri Lankan song "Me Nagaraya" for four bamboo flutes in SATB formation, celebrating my cultural heritage through creative interpretation.</p>
               </motion.div>
               <motion.div
@@ -129,7 +129,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.6 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Research &amp; Academic Interests</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Research &amp; Academic Interests</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">My academic interests have led me to complete two research projects: "Identification and Comparison of Thaats and Church Modes" and "Evaluating Environmental Sustainability Practices in the Live Music Industry in Sri Lanka."</p>
               </motion.div>
 
@@ -154,7 +154,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: 0.7 }}
               >
-                <h2 className="font-playfair text-xl font-bold text-foreground">Ambition</h2>
+                <h2 className="font-heading text-xl font-bold text-foreground">Ambition</h2>
                 <p className="text-lg text-foreground/80 leading-relaxed">My ambition is to share my musical knowledge and contribute to the wider community by creating works that celebrate the unique characteristics of South Asian music while integrating them with Western musical traditions. Through composition, performance, and collaboration, I aim to build bridges between cultures and create meaningful musical experiences that honor both traditions.</p>
               </motion.div>
 
@@ -186,7 +186,7 @@ const About = () => {
                   <Music2 className="w-6 h-6 text-primary" />
                 </motion.div>
                 <div>
-                  <h3 className="font-playfair text-xl font-semibold mb-2">Dual Traditions</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">Dual Traditions</h3>
                   <p className="text-muted-foreground">
                     Expert in both Western and Indian classical music performance and pedagogy
                   </p>
@@ -210,7 +210,7 @@ const About = () => {
                   <Users className="w-6 h-6 text-accent" />
                 </motion.div>
                 <div>
-                  <h3 className="font-playfair text-xl font-semibold mb-2">Orchestra Experience</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">Orchestra Experience</h3>
                   <p className="text-muted-foreground">
                     Performed with renowned orchestras in diverse concert settings
                   </p>
@@ -234,7 +234,7 @@ const About = () => {
                   <Award className="w-6 h-6 text-secondary" />
                 </motion.div>
                 <div>
-                  <h3 className="font-playfair text-xl font-semibold mb-2">Dedicated Teaching</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">Dedicated Teaching</h3>
                   <p className="text-muted-foreground">
                     Committed to nurturing the next generation of musicians with personalized instruction
                   </p>

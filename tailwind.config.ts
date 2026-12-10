@@ -16,7 +16,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        'playfair': ['Playfair Display', 'serif'],
+        // Headings and the logo use the same sans-serif as the body text.
+        'heading': ['Inter', 'sans-serif'],
         'sans': ['Inter', 'sans-serif'],
       },
       colors: {

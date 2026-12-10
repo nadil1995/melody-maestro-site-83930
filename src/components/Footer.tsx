@@ -20,7 +20,7 @@ const Footer = () => {
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Music className="w-6 h-6 text-accent" />
-                <span className="font-playfair text-xl font-bold">Professional Flautist</span>
+                <span className="font-heading text-xl font-bold">Professional Flautist</span>
               </div>
               <p className="text-secondary-foreground/80 text-sm">
                 Bringing the beauty of Western and Indian classical music to students and audiences worldwide.
@@ -28,7 +28,7 @@ const Footer = () => {
             </div>
 
             <div>
-              <h3 className="font-playfair text-lg font-bold mb-4">Quick Links</h3>
+              <h3 className="font-heading text-lg font-bold mb-4">Quick Links</h3>
               <ul className="space-y-2 text-sm">
                 {navLinks.map((link) => (
                   <li key={link.path}>
@@ -41,7 +41,7 @@ const Footer = () => {
             </div>
 
             <div>
-              <h3 className="font-playfair text-lg font-bold mb-4">Services</h3>
+              <h3 className="font-heading text-lg font-bold mb-4">Services</h3>
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link to="/western-flute-lessons-london" className="text-secondary-foreground/80 hover:text-accent transition-colors">
@@ -63,7 +63,7 @@ const Footer = () => {
             </div>
 
             <div>
-              <h3 className="font-playfair text-lg font-bold mb-4">Connect</h3>
+              <h3 className="font-heading text-lg font-bold mb-4">Connect</h3>
               <div className="flex gap-4">
                 <a 
                   href="https://www.facebook.com/profile.php?id=61565884451319" 

@@ -111,7 +111,7 @@ const BlogPost = () => {
     return (
       <div className="min-h-screen pt-16 pb-12 flex flex-col items-center justify-center gap-4">
         <BookOpen className="w-16 h-16 text-muted-foreground/30" />
-        <h1 className="font-playfair text-3xl font-bold">Article not found</h1>
+        <h1 className="font-heading text-3xl font-bold">Article not found</h1>
         <p className="text-muted-foreground">This article may have been removed or the URL is incorrect.</p>
         <Link to="/blog" className="text-primary underline">← Back to Blog</Link>
       </div>
@@ -156,7 +156,7 @@ const BlogPost = () => {
         )}
 
         {/* Title */}
-        <h1 className="font-playfair text-3xl md:text-5xl font-bold text-foreground mb-4 leading-tight">
+        <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-4 leading-tight">
           {article.title}
         </h1>
 
@@ -188,7 +188,7 @@ const BlogPost = () => {
         {/* Article content */}
         <div
           className="prose prose-lg dark:prose-invert max-w-none
-            prose-headings:font-playfair
+            prose-headings:font-heading
             prose-a:text-primary prose-a:no-underline hover:prose-a:underline
             prose-img:rounded-lg prose-img:shadow-md
             prose-blockquote:border-primary prose-blockquote:text-muted-foreground"

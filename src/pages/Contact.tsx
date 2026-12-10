@@ -116,7 +116,7 @@ const Contact = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
             >
-              <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+              <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
                 Get in Touch
               </h1>
               <p className="text-xl text-muted-foreground">

@@ -46,7 +46,7 @@ const Portfolio = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-16">
-              <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">Performances</h1>
+              <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">Performances</h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
               <p className="text-lg text-foreground/70 max-w-2xl mx-auto">
                 A collection of performances and collaborations throughout my musical journey
@@ -74,7 +74,7 @@ const Portfolio = () => {
                     )}
                     <div className="p-6 flex flex-col flex-1">
                       <div className="flex items-start justify-between mb-3">
-                        <h2 className="font-playfair text-2xl font-semibold text-foreground">{p.title}</h2>
+                        <h2 className="font-heading text-2xl font-semibold text-foreground">{p.title}</h2>
                         <span className="text-sm text-muted-foreground flex items-center gap-1 whitespace-nowrap ml-2">
                           <Calendar className="w-4 h-4" />
                           {p.date}

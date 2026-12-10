@@ -134,7 +134,7 @@ phone: formData.phone,
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
               Get in Touch
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -150,7 +150,7 @@ phone: formData.phone,
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.8 }}
             >
-              <h3 className="font-playfair text-2xl font-bold mb-6">Send a Message</h3>
+              <h3 className="font-heading text-2xl font-bold mb-6">Send a Message</h3>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium mb-2">
@@ -228,7 +228,7 @@ phone: formData.phone,
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.8 }}
             >
-              <h3 className="font-playfair text-2xl font-bold mb-6">Contact Information</h3>
+              <h3 className="font-heading text-2xl font-bold mb-6">Contact Information</h3>
 
               <motion.div
                 whileHover={{ scale: 1.02 }}
@@ -275,7 +275,7 @@ phone: formData.phone,
               >
                 <Card className="border-border bg-muted/50 hover:shadow-lg transition-shadow duration-300">
                   <CardContent className="p-6">
-                    <h4 className="font-playfair text-xl font-bold mb-3">Lesson Hours</h4>
+                    <h4 className="font-heading text-xl font-bold mb-3">Lesson Hours</h4>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Monday - Friday</span>

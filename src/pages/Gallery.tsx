@@ -140,7 +140,7 @@ const Gallery = () => {
 
             {/* Header */}
             <div className="text-center mb-16">
-              <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+              <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
                 Gallery
               </h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
@@ -182,7 +182,7 @@ const Gallery = () => {
 
                       {/* Topic label */}
                       <div className="absolute bottom-0 left-0 right-0 p-4">
-                        <h3 className="text-white font-playfair text-lg font-semibold leading-snug drop-shadow">
+                        <h3 className="text-white font-heading text-lg font-semibold leading-snug drop-shadow">
                           {group.topic}
                         </h3>
                         <div className="flex items-center gap-1 mt-1 text-white/70 text-sm">
@@ -217,7 +217,7 @@ const Gallery = () => {
                       Back
                     </button>
                     <div>
-                      <h2 className="font-playfair text-2xl md:text-3xl font-bold text-foreground">
+                      <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground">
                         {activeGroup.topic}
                       </h2>
                       <p className="text-sm text-foreground/50 mt-0.5">

@@ -39,7 +39,7 @@ const RecentArticles = () => {
               From the Blog
             </span>
           </div>
-          <h2 className="font-playfair text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">
             Latest Articles
           </h2>
           <div className="w-20 h-0.5 bg-gradient-to-r from-primary to-accent mx-auto" />
@@ -92,7 +92,7 @@ const RecentArticles = () => {
                         {article.tags[0]}
                       </span>
                     )}
-                    <h3 className="font-playfair text-lg font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2 flex-1">
+                    <h3 className="font-heading text-lg font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2 flex-1">
                       {article.title}
                     </h3>
                     <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">

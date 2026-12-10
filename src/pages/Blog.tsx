@@ -49,7 +49,7 @@ const Blog = () => {
             <div className="text-center mb-16">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <BookOpen className="w-8 h-8 text-primary" />
-                <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground">
+                <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
                   Blog & Articles
                 </h1>
               </div>
@@ -144,7 +144,7 @@ const Blog = () => {
                         </div>
                       )}
 
-                      <h2 className="font-playfair text-lg font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
+                      <h2 className="font-heading text-lg font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
                         {article.title}
                       </h2>
 

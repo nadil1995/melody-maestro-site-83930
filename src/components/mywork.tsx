@@ -62,7 +62,7 @@ const MyWork = ({ videos = [] }: MyWorkProps) => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
               My Work
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -98,7 +98,7 @@ const MyWork = ({ videos = [] }: MyWorkProps) => {
                       </div>
                     </div>
                     <div className="p-6">
-                      <h3 className="font-playfair text-xl font-semibold text-foreground mb-2 line-clamp-2">
+                      <h3 className="font-heading text-xl font-semibold text-foreground mb-2 line-clamp-2">
                         {video.title}
                       </h3>
                       <p className="text-muted-foreground text-sm line-clamp-2">
@@ -146,7 +146,7 @@ const MyWork = ({ videos = [] }: MyWorkProps) => {
                     />
                   </div>
                   <div className="mt-4 text-white">
-                    <h3 className="font-playfair text-xl font-semibold mb-2">
+                    <h3 className="font-heading text-xl font-semibold mb-2">
                       {playingVideo.title}
                     </h3>
                     <p className="text-gray-300 text-sm">

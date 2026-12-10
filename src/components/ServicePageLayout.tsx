@@ -30,7 +30,7 @@ const ServicePageLayout = ({
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+            <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
               {heading}
             </h1>
             <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
@@ -47,7 +47,7 @@ const ServicePageLayout = ({
             {featureGroups.map((group, gi) => (
               <Card key={gi} className="border-border">
                 <CardHeader>
-                  <CardTitle className="font-playfair text-xl">{group.title}</CardTitle>
+                  <CardTitle className="font-heading text-xl">{group.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="space-y-2">
@@ -69,7 +69,7 @@ const ServicePageLayout = ({
           </div>
 
           <div className="mb-12">
-            <h2 className="font-playfair text-2xl font-bold text-foreground mb-6">
+            <h2 className="font-heading text-2xl font-bold text-foreground mb-6">
               Frequently Asked Questions
             </h2>
             <div className="space-y-6">

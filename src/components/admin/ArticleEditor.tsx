@@ -59,7 +59,7 @@ function ArticleList({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="font-playfair text-2xl font-bold">Articles</h2>
+        <h2 className="font-heading text-2xl font-bold">Articles</h2>
         <Button onClick={onNew} size="sm">
           <Plus className="w-4 h-4 mr-2" /> New Article
         </Button>
@@ -565,7 +565,7 @@ export default function ArticleEditor() {
           {coverImage && (
             <img src={coverImage} alt={title} className="w-full h-56 object-cover rounded-lg mb-6" />
           )}
-          <h1 className="font-playfair text-4xl font-bold mb-2">{title || "Untitled"}</h1>
+          <h1 className="font-heading text-4xl font-bold mb-2">{title || "Untitled"}</h1>
           {summary && <p className="text-muted-foreground text-lg mb-6">{summary}</p>}
           <div
             className="prose prose-lg dark:prose-invert max-w-none"

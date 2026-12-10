@@ -154,7 +154,7 @@ ${sitemapEntries}
             <div className="text-center mb-16">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <MapPin className="w-8 h-8 text-primary" />
-                <h1 className="font-playfair text-4xl md:text-5xl font-bold text-foreground">
+                <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
                   Sitemap
                 </h1>
               </div>
@@ -177,7 +177,7 @@ ${sitemapEntries}
                       {link.icon}
                     </div>
                     <div className="flex-1">
-                      <h2 className="font-playfair text-xl font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                      <h2 className="font-heading text-xl font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
                         {link.title}
                       </h2>
                       <p className="text-foreground/70 text-sm">{link.description}</p>
@@ -193,7 +193,7 @@ ${sitemapEntries}
 
             {/* XML Sitemap Section */}
             <div className="bg-card border border-border rounded-lg p-8 mb-12">
-              <h2 className="font-playfair text-2xl font-bold text-foreground mb-4">
+              <h2 className="font-heading text-2xl font-bold text-foreground mb-4">
                 XML Sitemap
               </h2>
               <p className="text-foreground/70 mb-6">
@@ -247,7 +247,7 @@ ${sitemapEntries}
 
             {/* SEO Information */}
             <div className="bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/20 rounded-lg p-8">
-              <h2 className="font-playfair text-2xl font-bold text-foreground mb-4">
+              <h2 className="font-heading text-2xl font-bold text-foreground mb-4">
                 About This Sitemap
               </h2>
               <ul className="space-y-3 text-foreground/80">
