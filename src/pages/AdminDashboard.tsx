@@ -12,6 +12,7 @@ import LiveAnalytics from '@/components/LiveAnalytics';
 import HistoricalAnalytics from '@/components/HistoricalAnalytics';
 import ArticleEditor from '@/components/admin/ArticleEditor';
 import ServicePageEditor from '@/components/admin/ServicePageEditor';
+import { adminLogin, adminLogout, isAdminLoggedIn } from '@/lib/contentApi';
 
 const AdminDashboard = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -22,28 +23,26 @@ const AdminDashboard = () => {
 
   // Check if already authenticated
   useEffect(() => {
-    const auth = sessionStorage.getItem('admin_authenticated');
-    if (auth === 'true') {
+    if (isAdminLoggedIn()) {
       setIsAuthenticated(true);
     }
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  // The password is checked by the site API (/api/login), never in this page.
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simple password protection - You should change this password!
-    const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'madu2025admin';
-
-    if (password === ADMIN_PASSWORD) {
+    try {
+      await adminLogin(password);
+      setPassword('');
       setIsAuthenticated(true);
-      sessionStorage.setItem('admin_authenticated', 'true');
       toast({
         title: 'Access Granted',
         description: 'Welcome to the admin dashboard',
       });
-    } else {
+    } catch (err) {
       toast({
         title: 'Access Denied',
-        description: 'Incorrect password',
+        description: err instanceof Error ? err.message : 'Login failed',
         variant: 'destructive',
       });
     }
@@ -51,7 +50,7 @@ const AdminDashboard = () => {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem('admin_authenticated');
+    adminLogout();
     setPassword('');
     toast({
       title: 'Logged Out',

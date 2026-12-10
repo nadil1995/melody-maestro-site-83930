@@ -1,5 +1,5 @@
 import type { Comment } from "@/types/comment";
-import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
+import { CONTENT_BASE as S3_BASE, postComment, putObject } from "@/lib/contentApi";
 
 function commentKey(slug: string) {
   return `data/articles/comments/${slug}.json`;
@@ -35,24 +35,16 @@ export async function ensureCommentsFile(slug: string): Promise<Comment[]> {
   }
 }
 
+/** Public: post a comment through the site API (validated and stored server-side). */
 export async function addComment(
   slug: string,
   username: string,
   content: string
 ): Promise<Comment[]> {
-  const current = await fetchComments(slug);
-  const comment: Comment = {
-    id: crypto.randomUUID(),
-    articleSlug: slug,
-    username: username.trim().slice(0, 30),
-    content: content.trim().slice(0, 1000),
-    createdAt: new Date().toISOString(),
-  };
-  const updated = [...current, comment];
-  await s3Put(commentKey(slug), JSON.stringify(updated, null, 2));
-  return updated;
+  return postComment<Comment>(slug, username, content);
 }
 
+/** Admin only. */
 export async function deleteComment(slug: string, commentId: string): Promise<Comment[]> {
   const current = await fetchComments(slug);
   const updated = current.filter((c) => c.id !== commentId);

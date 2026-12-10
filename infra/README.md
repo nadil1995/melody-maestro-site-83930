@@ -26,7 +26,8 @@ $0.50 a month and can be deleted.
 | `src/config/regions.ts` | Everything that differs between the two sites: text, contact details, SEO |
 | `build/region-html.ts` | Vite plugin: turns the UK `<head>` in `index.html` into each site's head (URLs, title, hreflang) |
 | `scripts/prerender.mjs` | After the build: one `.html` file per page with its own title and canonical; points `sitemap.xml`, `robots.txt`, `llms.txt` at the site |
-| `src/lib/contentApi.ts` | Where content is read from, and the single (currently switched off) write path for admin, comments and analytics |
+| `src/lib/contentApi.ts` | Where content is read from, and every write (all through `/api`) |
+| `infra/api/` | The API Lambda: admin login, upload signing, comments, private analytics |
 | `infra/cloudfront/geo-router.js` | The CloudFront Function. Settings (UK country list, on/off switch) are at the top |
 | `infra/cloudfront/geo-router.test.mjs` | Tests for the function: `npm run test:edge` |
 | `infra/terraform/` | All AWS resources |
@@ -73,13 +74,25 @@ points at CloudFront must be **DNS only** (grey cloud).
 10. **Clean up after a week:** once traffic looks right, stop and then terminate the old EC2 instance, release its IP,
     and delete the Docker Hub image and the Jenkins job. Check nothing else (such as `geoapp`) still runs there first.
 
-## Content editing (paused)
+## Admin, comments and analytics (the API)
 
-The admin pages (`/maduadmin`), blog comments, gallery uploads and visit analytics used to write to the
-`geoapp-build-artifacts` bucket straight from the browser, with an AWS key built into the public
-JavaScript. That path is removed. The site still reads its content from that bucket, but writes are
-switched off (`EDITING_ENABLED = false` in `src/lib/contentApi.ts`) until a small API (Lambda behind
-CloudFront at `/api/*`) takes over. Only `putObject` in that file needs to change then.
+`infra/api/` is one small Lambda that CloudFront serves at `/api/*` on both sites. Only CloudFront can
+call it (origin access control), and the browser never holds AWS keys.
+
+| Route | Who | What |
+| --- | --- | --- |
+| `POST /api/login` | admin | Checks the password against `admin_password_hash`, returns a 12-hour session token |
+| `POST /api/sign` | admin | Returns a 10-minute upload URL for one file under `data/`, `articles/`, `Lashis images/` or `gallery-config.json` in the content bucket |
+| `GET/PUT /api/private` | admin | Reads and writes analytics and contact-form logs, kept in `s3://<site bucket>/private/` |
+| `POST /api/comments` | anyone | Adds a blog comment (length limits, hidden-field spam trap) |
+| `POST /api/track`, `/api/form` | anyone | Logs a page view (without the IP address) or a contact-form submission |
+
+**Set or change the admin password:** run `node infra/api/hash-password.mjs`, put the printed
+`admin_password_hash = "..."` line in `terraform.tfvars`, and run `terraform apply`. Changing it signs
+everyone out.
+
+**Tests:** `npm run test:edge` (includes the API). The API isn't available on `npm run dev`; test admin
+changes on the deployed site.
 
 ## Everyday changes
 

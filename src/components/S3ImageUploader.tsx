@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { CONTENT_BASE, CONTENT_BUCKET, EDITING_DISABLED_MESSAGE, EDITING_ENABLED, putObject } from "@/lib/contentApi";
+import { CONTENT_BASE, CONTENT_BUCKET, putObject } from "@/lib/contentApi";
 
 type UploadedFile = {
   name: string;
@@ -52,11 +52,6 @@ export default function S3ImageUploader() {
           description: "Please select image files (jpg, png, gif, webp)",
           variant: "destructive",
         });
-        return;
-      }
-
-      if (!EDITING_ENABLED) {
-        toast({ title: "Uploads paused", description: EDITING_DISABLED_MESSAGE, variant: "destructive" });
         return;
       }
 
@@ -274,11 +269,6 @@ export default function S3ImageUploader() {
           </div>
         )}
 
-        {!EDITING_ENABLED && (
-          <div className="rounded-lg bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-800 p-4 text-sm text-yellow-800 dark:text-yellow-200">
-            {EDITING_DISABLED_MESSAGE}
-          </div>
-        )}
       </CardContent>
     </Card>
   );

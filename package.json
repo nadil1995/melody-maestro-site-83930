@@ -21,7 +21,7 @@
     "build:dev": "vite build --mode development && node scripts/prerender.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:edge": "node --test infra/cloudfront/geo-router.test.mjs",
+    "test:edge": "node --test infra/cloudfront/geo-router.test.mjs infra/api/api.test.mjs",
     "build:uk": "VITE_REGION=uk vite build --outDir dist/uk && node scripts/prerender.mjs dist/uk",
     "build:global": "VITE_REGION=global vite build --outDir dist/global && node scripts/prerender.mjs dist/global"
   },

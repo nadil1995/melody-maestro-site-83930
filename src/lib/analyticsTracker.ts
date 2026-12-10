@@ -1,11 +1,9 @@
-import { CONTENT_BASE as S3_BASE, EDITING_ENABLED, putObject } from "@/lib/contentApi";
+import { readPrivateJson, sendFormSubmission, sendVisit, writePrivateJson, type PrivateKey } from "@/lib/contentApi";
 
-const FEED_KEY = "analytics/live-feed.json";
-const HISTORY_KEY = "analytics/history.json";
-const FORMS_KEY   = "analytics/form-submissions.json";
-const MAX_EVENTS  = 500;
+const FEED_KEY: PrivateKey = "analytics/live-feed.json";
+const HISTORY_KEY: PrivateKey = "analytics/history.json";
+const FORMS_KEY: PrivateKey = "analytics/form-submissions.json";
 const MAX_HISTORY = 10000;
-const MAX_FORMS   = 1000;
 
 export interface VisitEvent {
   sessionId: string;
@@ -126,21 +124,16 @@ function getVisitorId(ip: string): string {
   return id;
 }
 
-async function readJson<T>(key: string): Promise<T[]> {
+// Analytics files are private: only the logged-in admin can read them, via the API.
+async function readJson<T>(key: PrivateKey): Promise<T[]> {
   try {
-    const res = await fetch(`${S3_BASE}/${key}?t=${Date.now()}`);
-    return res.ok ? res.json() : [];
+    return await readPrivateJson<T>(key);
   } catch {
     return [];
   }
 }
 
-async function writeJson(key: string, data: unknown): Promise<void> {
-  await putObject(key, JSON.stringify(data), "application/json");
-}
-
-const readFeed  = () => readJson<VisitEvent>(FEED_KEY);
-const writeFeed = (events: VisitEvent[]) => writeJson(FEED_KEY, events);
+const readFeed = () => readJson<VisitEvent>(FEED_KEY);
 
 let lastPage = "";
 let heartbeatStarted = false;
@@ -166,9 +159,8 @@ async function pushEvent(page: string, kind: "view" | "ping"): Promise<void> {
     kind,
   };
 
-  const existing = await readFeed();
-  const updated  = [event, ...existing].slice(0, MAX_EVENTS);
-  await writeFeed(updated);
+  // The API stores it (keeping the newest 500) and drops the IP address.
+  await sendVisit(event);
 }
 
 /**
@@ -187,8 +179,7 @@ function ensureHeartbeat(): void {
 
 export async function trackVisit(page: string): Promise<void> {
   try {
-    // Paused until the secure API exists: no writes, no geo lookups.
-    if (!EDITING_ENABLED || isBot()) return;
+    if (isBot()) return;
     lastPage = page;
     ensureHeartbeat();
     await pushEvent(page, "view");
@@ -210,14 +201,10 @@ export async function readLiveFeed(): Promise<VisitEvent[]> {
  */
 export async function probeAnalyticsSource(): Promise<string | null> {
   try {
-    const res = await fetch(`${S3_BASE}/${FEED_KEY}?t=${Date.now()}`);
-    if (res.ok) return null;
-    if (res.status === 403 || res.status === 404) {
-      return `No analytics data file exists yet in S3 (${res.status} for ${FEED_KEY}). It is created automatically on the first tracked visit.`;
-    }
-    return `S3 returned ${res.status} when reading ${FEED_KEY}.`;
-  } catch {
-    return `Could not reach S3 from this origin (${window.location.origin}). The bucket's CORS policy only allows the production site — data will show on the live site, or add this origin to the bucket CORS configuration.`;
+    await readPrivateJson(FEED_KEY);
+    return null;
+  } catch (e) {
+    return `Could not load analytics: ${e instanceof Error ? e.message : String(e)}`;
   }
 }
 
@@ -244,7 +231,7 @@ export async function loadHistory(): Promise<VisitEvent[]> {
 
   if (fresh.length > 0) {
     try {
-      await writeJson(HISTORY_KEY, merged);
+      await writePrivateJson(HISTORY_KEY, merged);
     } catch {
       // Archive write failed — still return the merged view for display
     }
@@ -272,9 +259,6 @@ export async function trackFormSubmissionS3(data: {
   phone: string;
   message: string;
 }): Promise<void> {
-  // Paused until the secure API exists. Never store contact details in a
-  // publicly readable file; the new API must keep them private.
-  if (!EDITING_ENABLED) return;
   try {
     const geo = await getGeoInfo();
     const event: FormSubmissionEvent = {
@@ -284,8 +268,8 @@ export async function trackFormSubmissionS3(data: {
       device: getDevice(),
       timestamp: Date.now(),
     };
-    const existing = await readJson<FormSubmissionEvent>(FORMS_KEY);
-    await writeJson(FORMS_KEY, [event, ...existing].slice(0, MAX_FORMS));
+    // Stored privately by the API; only the admin can read it back.
+    await sendFormSubmission(event);
   } catch {
     // Silent — analytics must never break the contact form
   }

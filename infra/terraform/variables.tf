@@ -64,3 +64,22 @@ variable "budget_email" {
   description = "Email address that receives the budget alerts."
   type        = string
 }
+
+variable "content_bucket" {
+  description = "Existing bucket the site reads its content from (articles, gallery, service pages, comments)."
+  type        = string
+  default     = "geoapp-build-artifacts"
+}
+
+variable "content_bucket_region" {
+  description = "Region of content_bucket."
+  type        = string
+  default     = "eu-west-2"
+}
+
+variable "admin_password_hash" {
+  description = "Admin login for /maduadmin. Make one with: node infra/api/hash-password.mjs. Empty turns login off."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

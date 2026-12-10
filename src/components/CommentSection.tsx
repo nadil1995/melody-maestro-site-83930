@@ -73,7 +73,7 @@ export default function CommentSection({ slug }: Props) {
       setContent("");
       toast({ title: "Comment posted!", description: "Your comment is now live." });
     } catch (err) {
-      toast({ title: "Failed to post", description: String(err), variant: "destructive" });
+      toast({ title: "Failed to post", description: err instanceof Error ? err.message : String(err), variant: "destructive" });
     } finally {
       setSubmitting(false);
     }
