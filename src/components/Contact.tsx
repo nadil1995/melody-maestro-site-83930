@@ -290,6 +290,7 @@ phone: formData.phone,
                         <span className="font-medium">By Appointment</span>
                       </div>
                     </div>
+                    <p className="text-xs text-muted-foreground mt-3">{region.hoursNote}</p>
                   </CardContent>
                 </Card>
               </motion.div>

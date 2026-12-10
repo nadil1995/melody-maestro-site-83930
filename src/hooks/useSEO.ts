@@ -9,7 +9,7 @@ interface SEOOptions {
 }
 
 const DEFAULT_TITLE =
-  "Lflauto | Professional Flute Lessons & Performances | Croydon, London";
+  "LF Flauto | Lashikala Hettiarachchi | Flute Lessons & Performances";
 
 export function useSEO({ title, description, path, jsonLd }: SEOOptions) {
   useCanonical(path);

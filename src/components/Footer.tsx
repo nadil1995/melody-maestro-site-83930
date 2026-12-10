@@ -1,6 +1,6 @@
 import { Music, Facebook, Instagram, Youtube, Twitter, Linkedin, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
-import { otherRegion } from "@/config/region";
+import { otherRegion, region } from "@/config/region";
 
 // ?lf_site=stay tells the edge router this visitor chose that site on purpose.
 const switchHref = `${otherRegion.siteUrl}/?lf_site=stay`;
@@ -45,19 +45,21 @@ const Footer = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link to="/western-flute-lessons-london" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    Western Flute Lessons London
+                    Western Flute Lessons
                   </Link>
                 </li>
                 <li>
                   <Link to="/bansuri-lessons-croydon" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    Bansuri Lessons Croydon
+                    Bansuri Lessons
                   </Link>
                 </li>
-                <li>
-                  <Link to="/flute-performance-events" className="text-secondary-foreground/80 hover:text-accent transition-colors">
-                    Event Performances
-                  </Link>
-                </li>
+                {region.inPerson && (
+                  <li>
+                    <Link to="/flute-performance-events" className="text-secondary-foreground/80 hover:text-accent transition-colors">
+                      Event Performances
+                    </Link>
+                  </li>
+                )}
                 <li className="text-secondary-foreground/80">Music Theory</li>
               </ul>
             </div>

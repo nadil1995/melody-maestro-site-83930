@@ -39,7 +39,7 @@ const About = () => {
               Lashikala Hettiarachchi
             </h1>
             <h2 className="font-heading text-2xl text-muted-foreground mb-4">
-              Sri Lankan Flautist &amp; Composer based in the UK
+              Sri Lankan Flautist &amp; Composer based in Sri Lanka
             </h2>
             <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto" />
           </motion.div>
@@ -54,7 +54,7 @@ const About = () => {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6 }}
               >
-                I am a classically trained flautist and composer based in the United Kingdom, dedicated to exploring diverse musical traditions and creating meaningful connections through music.
+                I am a classically trained flautist and composer based in Sri Lanka, dedicated to exploring diverse musical traditions and creating meaningful connections through music.
 
               </motion.p>
               <motion.div

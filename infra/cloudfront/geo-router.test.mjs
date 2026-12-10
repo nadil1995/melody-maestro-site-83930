@@ -47,19 +47,25 @@ test("UK visitor on .com goes to .co.uk", () => {
   assert.equal(location(r), "https://www.lflauto.co.uk/contact");
 });
 
-test("Jersey counts as UK", () => {
-  const r = handler(req({ uri: "/", country: "JE" }));
+test("US visitor on .com goes to .co.uk", () => {
+  const r = handler(req({ host: "www.lflauto.com", country: "US" }));
+  assert.equal(r.statusCode, 302);
+  assert.equal(location(r), "https://www.lflauto.co.uk/");
+});
+
+test("US visitor on .co.uk is served", () => {
+  const r = handler(req({ uri: "/", country: "US" }));
   assert.equal(r.uri, "/index.html");
 });
 
-test("US visitor on .com is served", () => {
-  const r = handler(req({ host: "www.lflauto.com", country: "US" }));
-  assert.equal(r.uri, "/index.html");
+test("Sri Lankan visitor on .com is served", () => {
+  const r = handler(req({ host: "www.lflauto.com", uri: "/about", country: "LK" }));
+  assert.equal(r.uri, "/about.html");
 });
 
 test("Crawlers are never geo-redirected", () => {
   const ua = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
-  const r = handler(req({ country: "US", ua }));
+  const r = handler(req({ country: "LK", ua }));
   assert.equal(r.uri, "/index.html");
 });
 
