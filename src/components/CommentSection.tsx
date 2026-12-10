@@ -84,7 +84,7 @@ export default function CommentSection({ slug }: Props) {
       {/* Header */}
       <div className="flex items-center gap-2 mb-8">
         <MessageCircle className="w-5 h-5 text-primary" />
-        <h2 className="font-playfair text-2xl font-bold text-foreground">
+        <h2 className="font-heading text-2xl font-bold text-foreground">
           {loadingComments ? "Comments" : `Comments (${comments.length})`}
         </h2>
       </div>
@@ -132,7 +132,7 @@ export default function CommentSection({ slug }: Props) {
 
       {/* Post comment form */}
       <div className="bg-card border border-border rounded-xl p-6">
-        <h3 className="font-playfair text-lg font-semibold text-foreground mb-5">
+        <h3 className="font-heading text-lg font-semibold text-foreground mb-5">
           Leave a comment
         </h3>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>

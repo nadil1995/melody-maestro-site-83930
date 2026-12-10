@@ -30,9 +30,9 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
 
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 font-playfair text-2xl font-bold text-primary">
+          <Link to="/" className="flex items-center gap-2 font-heading text-2xl font-bold uppercase tracking-wide text-primary">
     {logo && <img src={logo} alt="Logo" className="w-24 h-24 object-contain" />}
-            Lflauto
+            L Flauto
           </Link>
 
           {/* Desktop Navigation */}
@@ -41,13 +41,19 @@ const Navbar = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
+                className={`relative text-sm font-medium transition-colors hover:text-primary ${
                   isActive(item.path)
                     ? "text-primary"
                     : "text-foreground/70"
                 }`}
               >
                 {item.name}
+                {isActive(item.path) && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-[22px] h-[3px] rounded-full bg-gradient-to-r from-primary to-accent"
+                  />
+                )}
               </Link>
             ))}
           </div>

@@ -64,7 +64,7 @@ const AdminDashboard = () => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-3xl font-playfair">Admin Access</CardTitle>
+            <CardTitle className="text-3xl font-heading">Admin Access</CardTitle>
             <CardDescription>Enter password to access dashboard</CardDescription>
           </CardHeader>
           <CardContent>
@@ -101,7 +101,7 @@ const AdminDashboard = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="font-playfair text-4xl font-bold text-foreground mb-2">Admin Dashboard</h1>
+            <h1 className="font-heading text-4xl font-bold text-foreground mb-2">Admin Dashboard</h1>
             <p className="text-muted-foreground">LF Flauto Analytics & Media Management</p>
           </div>
           <div className="flex gap-2">

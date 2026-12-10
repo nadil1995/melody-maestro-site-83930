@@ -77,7 +77,7 @@ const Services = () => {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-4">
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
               Music Lessons & Services
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -98,13 +98,13 @@ const Services = () => {
                 <Card className="border-border hover:shadow-xl transition-all duration-300 hover:-translate-y-2 h-full">
                   <CardHeader>
                     <motion.div
-                      className="bg-primary/10 w-14 h-14 rounded-lg flex items-center justify-center mb-4"
+                      className="w-10 h-10 flex items-center justify-start mb-4"
                       whileHover={{ scale: 1.1, rotate: 5 }}
                       transition={{ type: "spring", stiffness: 300 }}
                     >
                       <service.icon className="w-7 h-7 text-primary" />
                     </motion.div>
-                    <CardTitle className="font-playfair text-2xl">{service.title}</CardTitle>
+                    <CardTitle className="font-heading text-2xl font-semibold">{service.title}</CardTitle>
                     <CardDescription className="text-base">{service.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -114,7 +114,7 @@ const Services = () => {
                         const text = isItalic ? feature.slice(1, -1) : feature;
                         return (
                           <li key={idx} className="flex items-start gap-2 text-sm text-foreground/80">
-                            <div className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 mt-1.5 shrink-0" />
                             {isItalic ? <em className="text-muted-foreground">{text}</em> : text}
                           </li>
                         );
@@ -145,7 +145,7 @@ const Services = () => {
                     <Clock className="w-5 h-5" />
                     <span className="font-semibold">Flexible Scheduling</span>
                   </div>
-                  <h3 className="font-playfair text-2xl font-bold mb-3">
+                  <h3 className="font-heading text-2xl font-bold mb-3">
                     Personalized Learning Experience
                   </h3>
                   <p className="text-muted-foreground mb-4">

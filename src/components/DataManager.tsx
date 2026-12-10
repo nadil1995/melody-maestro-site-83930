@@ -209,7 +209,7 @@ function RowModal({
       <div className="bg-background rounded-xl border border-border shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}>
         <div className="p-6 space-y-4">
-          <h3 className="font-playfair text-lg font-semibold">{title}</h3>
+          <h3 className="font-heading text-lg font-semibold">{title}</h3>
           {columns.map(col => (
             <div key={col.key} className="space-y-1">
               <label className="text-sm font-medium text-foreground">{col.label}</label>
