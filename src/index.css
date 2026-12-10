@@ -29,6 +29,10 @@ All colors MUST be HSL.
     --accent: 43 95% 55%;
     --accent-foreground: 240 15% 15%;
 
+    /* Hero: warm cream name and soft gold for the subtitle, button and slider dot */
+    --hero-name: 40 60% 95%;
+    --hero-gold: 45 80% 72%;
+
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 35 25% 97%;
 

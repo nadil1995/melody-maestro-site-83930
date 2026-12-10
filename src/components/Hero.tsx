@@ -1,6 +1,6 @@
 import { region } from "@/config/region";
 import { Button } from "@/components/ui/button";
-import { Music, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage from "@/assets/hero-flute.jpg";
 import westernFluteImage from "@/assets/Lashikala-playing-western-flute.jpg";
 import indianFluteImage from "@/assets/Lashikala-playing-Indian-flute.jpg";
@@ -81,18 +81,8 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <motion.div
-            className="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-full bg-accent/20 backdrop-blur-sm border border-accent/30"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.4 }}
-          >
-            <Music className="w-4 h-4 text-accent" />
-            {/* <span className="text-sm font-medium text-background">Intercultural Flautist & Composer · United Kingdom</span> */}
-          </motion.div>
-
           <motion.h1
-            className="font-playfair text-5xl md:text-7xl font-bold mb-3 text-background leading-tight"
+            className="font-sans text-5xl md:text-7xl font-extrabold tracking-tight mb-4 text-[hsl(var(--hero-name))] leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15, duration: 0.5 }}
@@ -101,16 +91,16 @@ const Hero = () => {
           </motion.h1>
 
           <motion.p
-            className="font-playfair text-2xl md:text-3xl text-accent mb-6"
+            className="font-sans text-2xl md:text-3xl font-medium text-[hsl(var(--hero-gold))] mb-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           >
-            Award Winnig Flautist & Composer · United Kingdom
+            {region.heroSubtitle}
           </motion.p>
 
           <motion.p
-            className="text-xl md:text-2xl text-background/90 mb-8 max-w-2xl mx-auto leading-relaxed"
+            className="font-sans text-lg md:text-2xl font-medium text-white mb-10 max-w-3xl mx-auto leading-snug"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.5 }}
@@ -127,9 +117,9 @@ const Hero = () => {
             <Button
               size="lg"
               onClick={scrollToContact}
-              className="bg-accent text-secondary hover:bg-accent/90 font-semibold px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all hover:scale-105"
+              className="bg-[hsl(var(--hero-gold))] text-[hsl(var(--secondary))] hover:bg-[hsl(var(--hero-gold)/0.9)] font-medium px-8 text-lg rounded-md shadow-lg transition-all hover:scale-105"
             >
-              Book a Lesson
+              {region.heroCta}
             </Button>
             {/* <Button
               size="lg"
@@ -161,7 +151,7 @@ const Hero = () => {
               onClick={() => setCurrentImageIndex(index)}
               className={`h-2 rounded-full transition-all ${
                 index === currentImageIndex
-                  ? 'bg-accent w-8'
+                  ? 'bg-[hsl(var(--hero-gold))] w-8'
                   : 'bg-background/50 w-2 hover:bg-background/70'
               }`}
               whileHover={{ scale: 1.2 }}
