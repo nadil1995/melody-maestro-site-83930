@@ -1,0 +1,85 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npx tsc -p tsconfig.app.json --noEmit
+      - run: npm run test:edge
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        region: [uk, global]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build static site with Docker
+        run: |
+          if [ "${{ matrix.region }}" = "uk" ]; then GA_ID="${{ vars.GA_MEASUREMENT_ID_UK }}"; else GA_ID="${{ vars.GA_MEASUREMENT_ID_GLOBAL }}"; fi
+          docker buildx build . \
+            --target site \
+            --build-arg VITE_REGION=${{ matrix.region }} \
+            --build-arg VITE_EMAILJS_SERVICE_ID="${{ vars.EMAILJS_SERVICE_ID }}" \
+            --build-arg VITE_EMAILJS_TEMPLATE_ID="${{ vars.EMAILJS_TEMPLATE_ID }}" \
+            --build-arg VITE_EMAILJS_PUBLIC_KEY="${{ vars.EMAILJS_PUBLIC_KEY }}" \
+            --build-arg VITE_GA_MEASUREMENT_ID="$GA_ID" \
+            --output type=local,dest=dist/${{ matrix.region }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ matrix.region }}
+          path: dist/${{ matrix.region }}
+          retention-days: 7
+
+  deploy:
+    # Runs only on main, and only once the AWS settings exist (see infra/README.md).
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # GitHub OIDC login to AWS, no stored keys
+    strategy:
+      matrix:
+        region: [uk, global]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-${{ matrix.region }}
+          path: site
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-west-2' }}
+      - name: Upload to S3
+        run: |
+          DEST="s3://${{ vars.S3_BUCKET }}/${{ matrix.region }}"
+          # Hashed assets can be cached for a year; everything else is revalidated.
+          aws s3 sync site/assets "$DEST/assets" --delete --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync site "$DEST" --delete --exclude "assets/*" --cache-control "no-cache"
+      - name: Refresh CloudFront
+        run: |
+          if [ "${{ matrix.region }}" = "uk" ]; then DIST="${{ vars.CLOUDFRONT_ID_UK }}"; else DIST="${{ vars.CLOUDFRONT_ID_GLOBAL }}"; fi
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*"

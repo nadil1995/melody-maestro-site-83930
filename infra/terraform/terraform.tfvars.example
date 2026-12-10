@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored.
+budget_email = "you@example.com"
+
+# bucket_name must be globally unique across AWS.
+# bucket_name = "lflauto-site"
+
+# Where each domain's DNS lives: "route53" (existing zone), "route53-new" or "external".
+# sites = {
+#   uk     = { domain = "lflauto.co.uk", dns = "route53" }
+#   global = { domain = "lflauto.com", dns = "external" }
+# }
+
+# Set false if the account already has a GitHub OIDC provider:
+# create_github_oidc_provider = false
+
+# About a day after the first apply, turn this on so the budget counts only lflauto resources:
+# activate_cost_allocation_tag = true
+
+# The cut-over switch. Leave false until both cloudfront.net test URLs look right.
+# point_dns_to_cloudfront = true
