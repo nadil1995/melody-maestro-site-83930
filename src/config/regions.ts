@@ -28,7 +28,12 @@ export interface RegionConfig {
     geo?: { region: string; placename: string; position: string };
   };
   /** Short line under the hero heading. */
+  /** Gold line under the name in the hero. */
+  heroSubtitle: string;
+  /** Paragraph under the subtitle in the hero. */
   heroTagline: string;
+  /** Hero button label (it scrolls to the contact form). */
+  heroCta: string;
   /** Location line in the contact card. */
   serviceArea: string;
   /** Prefix for in-person lesson descriptions in the Services section. */
@@ -66,8 +71,10 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
       ogLocale: "en_GB",
       geo: { region: "GB-LND", placename: "Croydon, London", position: "51.376165;-0.098234" },
     },
+    heroSubtitle: "Intercultural Flautist & Composer",
     heroTagline:
-      "Sri Lankan flautist, and teacher based in the UK. Offering Western and Indian flute lessons in Croydon, London & Surrey. LTCL & Visharad qualified. Available for performances, private tuition, & flute-based mindfulness sessions.",
+      "Sri Lankan flautist, holding MA, BPA, LTCL and Visharad qualifications. Available for event performances, private tuition and flute-based mindfulness sessions.",
+    heroCta: "Book Me Online",
     serviceArea:
       "Serving Croydon, London, Surrey and surrounding areas. Online lessons available worldwide",
     lessonArea: "in Croydon, London & Surrey",
@@ -103,8 +110,10 @@ export const REGIONS: Record<RegionId, RegionConfig> = {
         "Online Western flute and Indian flute (bansuri) lessons for students in Sri Lanka and worldwide. LTCL and Visharad qualified.",
       ogLocale: "en_US",
     },
+    heroSubtitle: "Intercultural Flautist & Composer",
     heroTagline:
-      "Sri Lankan flautist and teacher, LTCL & Visharad qualified. Offering Western and Indian (bansuri) flute lessons online for students in Sri Lanka and around the world. Available for performances, private tuition, & flute-based mindfulness sessions.",
+      "Sri Lankan flautist, holding MA, BPA, LTCL and Visharad qualifications. Available for event performances, private tuition and flute-based mindfulness sessions.",
+    heroCta: "Book a Class",
     serviceArea: "Online lessons for students in Sri Lanka and worldwide",
     lessonArea: "online, for students in Sri Lanka and worldwide,",
     contact: {
