@@ -18,3 +18,6 @@ budget_email = "you@example.com"
 
 # The cut-over switch. Leave false until both cloudfront.net test URLs look right.
 # point_dns_to_cloudfront = true
+
+# Admin login for /maduadmin. Generate with: node infra/api/hash-password.mjs
+# admin_password_hash = "scrypt$...$..."
