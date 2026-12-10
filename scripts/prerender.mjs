@@ -19,16 +19,30 @@
  * fully re-renders over this static shell rather than hydrating it.
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DIST = join(__dirname, "..", "dist");
-const BASE_URL = "https://www.lflauto.co.uk";
+// Output folder: first argument (e.g. dist/uk), default dist/.
+const DIST = process.argv[2] ? resolve(process.argv[2]) : join(__dirname, "..", "dist");
+const UK_ORIGIN = "https://www.lflauto.co.uk";
 const S3_BASE = "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com";
 
 const template = readFileSync(join(DIST, "index.html"), "utf8");
+
+// The site this build is for (www.lflauto.co.uk or www.lflauto.com). The Vite
+// region plugin (build/region-html.ts) already set it as the canonical origin.
+const BASE_URL = template.match(/<link rel="canonical" href="(https:\/\/[^"/]+)\/" \/>/)?.[1] ?? UK_ORIGIN;
+console.log(`Prerendering for ${BASE_URL}`);
+
+// public/ files are written for the UK site; point them at this site.
+if (BASE_URL !== UK_ORIGIN) {
+  for (const name of ["sitemap.xml", "robots.txt", "llms.txt"]) {
+    const file = join(DIST, name);
+    if (existsSync(file)) writeFileSync(file, readFileSync(file, "utf8").split(UK_ORIGIN).join(BASE_URL), "utf8");
+  }
+}
 
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -63,6 +77,11 @@ function withMeta(html, { path, title, description, robots, extraHead = "" }) {
     `<meta property="twitter:description" content="${escapeAttr(description)}" />`
   );
   out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
+  // hreflang alternates point at the same page on each site.
+  out = out.replace(
+    /(<link rel="alternate" hreflang="[^"]+" href="https:\/\/[^"/]+)\/" \/>/g,
+    `$1${path}" />`
+  );
   if (robots) {
     out = out.replace("</head>", `    <meta name="robots" content="${robots}" />\n  </head>`);
   }

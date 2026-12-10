@@ -1,6 +1,7 @@
+import { region } from "@/config/region";
 import { useEffect } from "react";
 
-const BASE = "https://www.lflauto.co.uk";
+const BASE = region.siteUrl;
 
 export function useCanonical(path: string) {
   useEffect(() => {

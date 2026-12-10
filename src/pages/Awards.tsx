@@ -13,12 +13,12 @@ const Awards = () => {
     path: "/awards",
   });
 
-  const [achievements, setAchievements] = useState<any[]>([]);
+  const [achievements, setAchievements] = useState<Record<string, string>[]>([]);
   const [loading, setLoading] = useState(true);
 
   const S3_BASE = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com`;
 
-  const sortByDate = (arr: any[]) =>
+  const sortByDate = (arr: Record<string, string>[]) =>
     [...arr].sort((a, b) => {
       const da = new Date(a.date || "").getTime();
       const db = new Date(b.date || "").getTime();
@@ -32,7 +32,7 @@ const Awards = () => {
     fetch(`${S3_BASE}/data/achievements.json?t=${Date.now()}`)
       .then(r => r.ok ? r.json() : [])
       .catch(() => [])
-      .then((data: any[]) => {
+      .then((data: Record<string, string>[]) => {
         setAchievements(sortByDate(data));
         setLoading(false);
       });

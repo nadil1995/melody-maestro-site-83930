@@ -1,34 +1,8 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { Article, ArticleMeta } from "@/types/article";
-
-const BUCKET = import.meta.env.VITE_S3_BUCKET as string;
-const REGION = import.meta.env.VITE_S3_REGION as string;
-const S3_BASE = `https://${BUCKET}.s3.${REGION}.amazonaws.com`;
-
-function buildClient() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID as string,
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY as string,
-    },
-  });
-}
+import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
 
 async function s3Put(key: string, body: string, contentType: string) {
-  const client = buildClient();
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, {
-    method: "PUT",
-    body,
-    headers: { "Content-Type": contentType },
-  });
-  if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${res.statusText}`);
+  await putObject(key, body, contentType);
 }
 
 // ── Public reads ─────────────────────────────────────────────────────────────
@@ -115,18 +89,7 @@ export async function uploadArticleImage(file: File): Promise<string> {
   const ext = file.name.split(".").pop() ?? "jpg";
   const key = `articles/images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-  const client = buildClient();
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: file.type }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, {
-    method: "PUT",
-    body: file,
-    headers: { "Content-Type": file.type },
-  });
-  if (!res.ok) throw new Error(`Image upload failed: ${res.status}`);
+  await putObject(key, file, file.type);
 
   return `${S3_BASE}/${key}`;
 }

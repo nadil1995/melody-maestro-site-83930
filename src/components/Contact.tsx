@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,7 +105,7 @@ phone: formData.phone,
       console.error('Email sending failed:', error);
       toast({
         title: "Failed to Send",
-        description: "There was an error sending your message. Please try again or email directly at madhuhettiarachchi4@gmail.com",
+        description: `There was an error sending your message. Please try again or email directly at ${region.contact.email}`,
         variant: "destructive"
       });
     } finally {
@@ -189,7 +190,7 @@ phone: formData.phone,
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+1 (555) 000-0000"
+                    placeholder={region.contact.phonePlaceholder}
                     className="bg-card"
                   />
                 </div>
@@ -241,7 +242,7 @@ phone: formData.phone,
                       </div>
                       <div>
                         <h4 className="font-semibold mb-1">Email</h4>
-                        <p className="text-muted-foreground">madhuhettiarachchi4@gmail.com </p>
+                        <p className="text-muted-foreground">{region.contact.email}</p>
                       </div>
                     </div>
 
@@ -261,7 +262,7 @@ phone: formData.phone,
                       </div>
                       <div>
                         <h4 className="font-semibold mb-1">Location</h4>
-                        <p className="text-muted-foreground">Serving Croydon, London, Surrey and surrounding areas. Online lessons available worldwide</p>
+                        <p className="text-muted-foreground">{region.serviceArea}</p>
                       </div>
                     </div>
                   </CardContent>

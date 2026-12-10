@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { Link } from "react-router-dom";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
@@ -113,7 +114,7 @@ const Sitemap = () => {
   ];
 
   const generateSitemapXML = () => {
-    const baseUrl = "https://www.lflauto.co.uk";
+    const baseUrl = region.siteUrl;
     const sitemapEntries = sitemapLinks
       .map(
         (link) => `
@@ -207,10 +208,10 @@ ${sitemapEntries}
                     The sitemap is automatically available at:
                   </p>
                   <code className="block bg-background px-3 py-2 rounded border border-border text-xs overflow-auto mb-3">
-                    https://www.lflauto.co.uk/sitemap.xml
+                    {region.siteUrl}/sitemap.xml
                   </code>
                   <a
-                    href="https://www.lflauto.co.uk/sitemap.xml"
+                    href={`${region.siteUrl}/sitemap.xml`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors text-sm font-medium"

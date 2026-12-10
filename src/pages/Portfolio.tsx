@@ -13,12 +13,12 @@ const Portfolio = () => {
     path: "/portfolio",
   });
 
-  const [performances, setPerformances] = useState<any[]>([]);
+  const [performances, setPerformances] = useState<Record<string, string>[]>([]);
   const [loading, setLoading] = useState(true);
 
   const S3_BASE = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com`;
 
-  const sortByDate = (arr: any[]) =>
+  const sortByDate = (arr: Record<string, string>[]) =>
     [...arr].sort((a, b) => {
       const da = new Date(a.date || "").getTime();
       const db = new Date(b.date || "").getTime();
@@ -32,7 +32,7 @@ const Portfolio = () => {
     fetch(`${S3_BASE}/data/performances.json?t=${Date.now()}`)
       .then(r => r.ok ? r.json() : [])
       .catch(() => [])
-      .then((data: any[]) => {
+      .then((data: Record<string, string>[]) => {
         setPerformances(sortByDate(data));
         setLoading(false);
       });

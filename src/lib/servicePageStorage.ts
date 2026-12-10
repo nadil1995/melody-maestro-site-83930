@@ -1,10 +1,6 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { useEffect, useState } from "react";
 
-const BUCKET = import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts";
-const REGION = import.meta.env.VITE_S3_REGION || "eu-west-2";
-const S3_BASE = `https://${BUCKET}.s3.${REGION}.amazonaws.com`;
+import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
 const S3_KEY = "data/service-pages.json";
 
 export interface FeatureGroup {
@@ -239,31 +235,7 @@ export async function fetchServicePages(): Promise<ServicePagesData> {
 
 /** Admin write — saves all service pages in one file. */
 export async function saveServicePages(pages: ServicePagesData): Promise<void> {
-  const client = new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID || "",
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || "",
-    },
-    requestChecksumCalculation: "WHEN_REQUIRED" as const,
-    responseChecksumValidation: "WHEN_REQUIRED" as const,
-  });
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: S3_KEY, ContentType: "application/json" }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, {
-    method: "PUT",
-    body: JSON.stringify(pages, null, 2),
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    const code = txt.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? res.status;
-    const msg = txt.match(/<Message>([^<]+)<\/Message>/)?.[1] ?? res.statusText;
-    throw new Error(`${code}: ${msg}`);
-  }
+  await putObject(S3_KEY, JSON.stringify(pages, null, 2), "application/json");
 }
 
 /**

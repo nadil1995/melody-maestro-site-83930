@@ -7,17 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { CONTENT_BASE, putObject } from "@/lib/contentApi";
 
 type GalleryImage = { src: string; alt: string };
 type GalleryGroup = { topic: string; thumbnail: string; images: GalleryImage[] };
 
-const BUCKET = import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts";
-const REGION = import.meta.env.VITE_S3_REGION || "eu-west-2";
 const FOLDER = import.meta.env.VITE_S3_FOLDER || "Lashis images";
 const CONFIG_KEY = "gallery-config.json";
-const CONFIG_URL = `https://${BUCKET}.s3.${REGION}.amazonaws.com/${CONFIG_KEY}`;
+const CONFIG_URL = `${CONTENT_BASE}/${CONFIG_KEY}`;
 
 const DEFAULT_GROUPS: GalleryGroup[] = [
   {
@@ -73,23 +70,9 @@ const DEFAULT_GROUPS: GalleryGroup[] = [
   },
 ];
 
-function buildS3Client() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID || "",
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || "",
-    },
-    // Disable auto-checksum: SDK v3 calculates CRC32 at sign time before
-    // file content is known, producing a wrong checksum → S3 400.
-    requestChecksumCalculation: "WHEN_REQUIRED" as const,
-    responseChecksumValidation: "WHEN_REQUIRED" as const,
-  });
-}
-
 function buildUrl(filename: string) {
   const key = `${FOLDER}/${filename}`;
-  return `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key.split("/").map(encodeURIComponent).join("/")}`;
+  return `${CONTENT_BASE}/${key.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 async function loadConfig(): Promise<GalleryGroup[] | null> {
@@ -103,25 +86,7 @@ async function loadConfig(): Promise<GalleryGroup[] | null> {
 }
 
 async function putViaPresignedUrl(key: string, body: Blob | File, contentType: string) {
-  const client = buildS3Client();
-  // ContentType intentionally excluded from signed command — signing it causes
-  // S3 signature failures when the browser adjusts headers during CORS preflight.
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, {
-    method: "PUT",
-    body,
-    headers: { "Content-Type": contentType },
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    const code = text.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? res.status;
-    const msg  = text.match(/<Message>([^<]+)<\/Message>/)?.[1] ?? res.statusText;
-    throw new Error(`${code}: ${msg}`);
-  }
+  await putObject(key, body, contentType);
 }
 
 async function saveConfig(groups: GalleryGroup[]) {
@@ -256,7 +221,7 @@ export default function GalleryManager() {
   const toggleExpanded = (topic: string) => {
     setExpandedTopics((prev) => {
       const next = new Set(prev);
-      next.has(topic) ? next.delete(topic) : next.add(topic);
+      if (next.has(topic)) next.delete(topic); else next.add(topic);
       return next;
     });
   };

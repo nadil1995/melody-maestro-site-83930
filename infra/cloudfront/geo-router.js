@@ -7,7 +7,10 @@
 //      other visitors on .co.uk     -> lflauto.com
 //    Search engine crawlers, and visitors who picked a site with the footer
 //    switcher (?lf_site=stay, then remembered in a cookie), are never redirected.
-// 3. Rewrites app routes like /about to /index.html so refreshes work (SPA).
+// 3. Maps page routes to their prerendered files: / -> /index.html,
+//    /about -> /about.html, /blog/my-post -> /blog/my-post.html.
+//    A route with no prerendered file gets index.html through the
+//    distribution's 403/404 error response, and the React app takes over.
 //
 // The viewer country comes from the CloudFront-Viewer-Country header, which the
 // distribution must forward via its origin request policy (see infra/terraform).
@@ -67,6 +70,16 @@ function isAppRoute(uri) {
     return last.indexOf('.') === -1;
 }
 
+function fileForRoute(uri) {
+    if (!isAppRoute(uri)) return uri;
+    var path = uri;
+    while (path.length > 1 && path.charAt(path.length - 1) === '/') {
+        path = path.substring(0, path.length - 1);
+    }
+    if (path === '/' || path === '') return '/index.html';
+    return path + '.html';
+}
+
 function handler(event) {
     var request = event.request;
     var headers = request.headers;
@@ -106,9 +119,7 @@ function handler(event) {
         }
     }
 
-    // 3. SPA routing
-    if (isAppRoute(request.uri)) {
-        request.uri = '/index.html';
-    }
+    // 3. Page routes -> prerendered files
+    request.uri = fileForRoute(request.uri);
     return request;
 }

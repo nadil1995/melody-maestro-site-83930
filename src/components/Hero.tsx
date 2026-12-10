@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { Button } from "@/components/ui/button";
 import { Music, ChevronLeft, ChevronRight } from "lucide-react";
 import heroImage from "@/assets/hero-flute.jpg";
@@ -114,8 +115,7 @@ const Hero = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.5 }}
           >
-           Sri Lankan flautist, and teacher based in the UK. Offering Western and Indian flute lessons in Croydon, London &amp; Surrey. LTCL &amp; Visharad qualified. Available for performances, private tuition, &amp; flute-based mindfulness sessions.
-            {/* Sri Lankan flautist based in the UK. Western &amp; Indian flute lessons in Croydon, London &amp; Surrey. LTCL &amp; Visharad qualified. */}
+            {region.heroTagline}
           </motion.p>
 
           <motion.div

@@ -30,7 +30,7 @@ const Blog = () => {
   // Update document meta for SEO
   useEffect(() => {
     document.title = "Blog & Articles | LF Flauto";
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (meta) meta.content =
       "Flute tips, music insights, and articles by Lashikala — professional flautist in Croydon, London & Surrey.";
   }, []);

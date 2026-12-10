@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { type LucideIcon, Music, BookOpen, Clock, HeartPulse , Theater} from "lucide-react";
 import musicNotesImg from "@/assets/music-notes.jpg";
@@ -36,13 +37,13 @@ const Services = () => {
     {
       icon: Music,
       title: "Western Flute Lessons",
-      description: "Comprehensive flute instruction in Croydon, London & Surrey for all skill levels.",
+      description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels.`,
       features: ["Technique development", "Classical music repertoire building", "Pop song training", "ABRSM & Trinity exam Training"]
     },
       {
       icon: Music,
       title: "Indian Flute Lessons",
-      description: "Comprehensive flute instruction in Croydon, London & Surrey for all skill levels, covering Indian Bamboo flute and Indian flute (Bansuri) techniques",
+      description: `Comprehensive flute instruction ${region.lessonArea} for all skill levels, covering Indian Bamboo flute and Indian flute (Bansuri) techniques`,
       features: ["Technique development", "North Indian raag repertoire building", "Bollywood music training", "Visharad exam preparation"] 
     },
     {

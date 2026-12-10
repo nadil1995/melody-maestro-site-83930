@@ -4,8 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { CONTENT_BASE, CONTENT_BUCKET, EDITING_DISABLED_MESSAGE, EDITING_ENABLED, putObject } from "@/lib/contentApi";
 
 type UploadedFile = {
   name: string;
@@ -15,25 +14,11 @@ type UploadedFile = {
 
 type UploadState = "idle" | "uploading" | "done" | "error";
 
-const BUCKET = import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts";
-const REGION = import.meta.env.VITE_S3_REGION || "eu-west-2";
 const DEFAULT_FOLDER = import.meta.env.VITE_S3_FOLDER || "Lashis images";
-
-function buildS3Client() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID || "",
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || "",
-    },
-    requestChecksumCalculation: "WHEN_REQUIRED" as const,
-    responseChecksumValidation: "WHEN_REQUIRED" as const,
-  });
-}
 
 function buildUrl(folder: string, filename: string) {
   const key = folder ? `${folder}/${filename}` : filename;
-  return `https://${BUCKET}.s3.${REGION}.amazonaws.com/${key
+  return `${CONTENT_BASE}/${key
     .split("/")
     .map(encodeURIComponent)
     .join("/")}`;
@@ -70,23 +55,14 @@ export default function S3ImageUploader() {
         return;
       }
 
-      if (
-        !import.meta.env.VITE_AWS_ACCESS_KEY_ID ||
-        !import.meta.env.VITE_AWS_SECRET_ACCESS_KEY
-      ) {
-        toast({
-          title: "AWS credentials missing",
-          description:
-            "Set VITE_AWS_ACCESS_KEY_ID and VITE_AWS_SECRET_ACCESS_KEY in your .env file",
-          variant: "destructive",
-        });
+      if (!EDITING_ENABLED) {
+        toast({ title: "Uploads paused", description: EDITING_DISABLED_MESSAGE, variant: "destructive" });
         return;
       }
 
       setState("uploading");
       setProgress(0);
 
-      const client = buildS3Client();
       const results: UploadedFile[] = [];
 
       for (let i = 0; i < fileArr.length; i++) {
@@ -94,22 +70,7 @@ export default function S3ImageUploader() {
         const key = folder ? `${folder}/${file.name}` : file.name;
 
         try {
-          const presignedUrl = await getSignedUrl(
-            client,
-            new PutObjectCommand({ Bucket: BUCKET, Key: key }),
-            { expiresIn: 3600 }
-          );
-          const res = await fetch(presignedUrl, {
-            method: "PUT",
-            body: file,
-            headers: { "Content-Type": file.type },
-          });
-          if (!res.ok) {
-            const text = await res.text().catch(() => "");
-            const code = text.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? res.status;
-            const msg  = text.match(/<Message>([^<]+)<\/Message>/)?.[1] ?? res.statusText;
-            throw new Error(`${code}: ${msg}`);
-          }
+          await putObject(key, file, file.type);
 
           results.push({
             name: file.name,
@@ -166,8 +127,8 @@ export default function S3ImageUploader() {
         </CardTitle>
         <CardDescription>
           Upload images to{" "}
-          <code className="text-xs bg-muted px-1 py-0.5 rounded">{BUCKET}</code>{" "}
-          bucket ({REGION})
+          <code className="text-xs bg-muted px-1 py-0.5 rounded">{CONTENT_BUCKET}</code>{" "}
+          bucket
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -313,17 +274,9 @@ export default function S3ImageUploader() {
           </div>
         )}
 
-        {/* Credentials note */}
-        {(!import.meta.env.VITE_AWS_ACCESS_KEY_ID ||
-          !import.meta.env.VITE_AWS_SECRET_ACCESS_KEY) && (
+        {!EDITING_ENABLED && (
           <div className="rounded-lg bg-yellow-50 dark:bg-yellow-950 border border-yellow-200 dark:border-yellow-800 p-4 text-sm text-yellow-800 dark:text-yellow-200">
-            <p className="font-semibold mb-1">⚠️ AWS credentials not configured</p>
-            <p className="font-mono text-xs">
-              Add to your <strong>.env</strong> file:
-            </p>
-            <pre className="mt-2 text-xs bg-yellow-100 dark:bg-yellow-900 p-2 rounded">
-{`Lollypop S3 Upload Example`}
-            </pre>
+            {EDITING_DISABLED_MESSAGE}
           </div>
         )}
       </CardContent>

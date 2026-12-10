@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Calendar, Tag, ArrowLeft, User, BookOpen } from "lucide-react";
@@ -8,7 +9,7 @@ import { useCanonical } from "@/hooks/useCanonical";
 import { fetchArticle } from "@/lib/articleStorage";
 import type { Article } from "@/types/article";
 
-const BASE_URL = "https://www.lflauto.co.uk";
+const BASE_URL = region.siteUrl;
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -39,7 +40,7 @@ const BlogPost = () => {
 
     document.title = `${article.title} | LF Flauto`;
 
-    let desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (desc) desc.content = article.summary;
 
     // Open Graph

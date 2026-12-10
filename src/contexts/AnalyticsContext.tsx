@@ -79,7 +79,7 @@ const getStoredAnalytics = (): AnalyticsData => {
     // If quota exceeded, clear storage and start fresh
     try {
       localStorage.removeItem(STORAGE_KEY);
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   return {
@@ -113,7 +113,7 @@ const saveAnalytics = (data: AnalyticsData) => {
         // Last resort: clear everything
         try {
           localStorage.removeItem(STORAGE_KEY);
-        } catch {}
+        } catch { /* ignore */ }
       }
     } else {
       console.error('Error saving analytics:', error);

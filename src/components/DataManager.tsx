@@ -4,8 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
 
 type ColumnDef = { key: string; label: string; type: "text" | "url" | "textarea" };
 type Row = Record<string, string>;
@@ -78,37 +77,8 @@ const SHEETS: SheetDef[] = [
 
 // ── S3 helpers ────────────────────────────────────────────────────────────────
 
-const BUCKET = import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts";
-const REGION = import.meta.env.VITE_S3_REGION || "eu-west-2";
-const S3_BASE = `https://${BUCKET}.s3.${REGION}.amazonaws.com`;
-
-function buildClient() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID || "",
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || "",
-    },
-    requestChecksumCalculation: "WHEN_REQUIRED" as const,
-    responseChecksumValidation: "WHEN_REQUIRED" as const,
-  });
-}
-
 async function s3Save(key: string, data: Row[]) {
-  const client = buildClient();
-  const body = JSON.stringify(data, null, 2);
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: "application/json" }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, { method: "PUT", body, headers: { "Content-Type": "application/json" } });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    const code = txt.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? res.status;
-    const msg  = txt.match(/<Message>([^<]+)<\/Message>/)?.[1] ?? res.statusText;
-    throw new Error(`${code}: ${msg}`);
-  }
+  await putObject(key, JSON.stringify(data, null, 2), "application/json");
 }
 
 async function s3Load(key: string): Promise<{ data: Row[] | null; error: string | null }> {
@@ -145,21 +115,9 @@ function parseCSV(text: string, columns: ColumnDef[]): Row[] {
 // ── Inline image upload field ──────────────────────────────────────────────────
 
 async function uploadImageToS3(file: File): Promise<string> {
-  const client = buildClient();
   const ext = file.name.split(".").pop() ?? "jpg";
   const key = `data/images/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: file.type }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    const code = txt.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? res.status;
-    const msg  = txt.match(/<Message>([^<]+)<\/Message>/)?.[1] ?? res.statusText;
-    throw new Error(`${code}: ${msg}`);
-  }
+  await putObject(key, file, file.type);
   return `${S3_BASE}/${key}`;
 }
 
@@ -355,7 +313,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
 
   const syncSheet = async (action: "append" | "update" | "delete", row: Row, rowIndex?: number) => {
     if (!scriptUrl) return;
-    try { await postToAppsScript(scriptUrl, action, row, rowIndex); } catch {}
+    try { await postToAppsScript(scriptUrl, action, row, rowIndex); } catch { /* ignore */ }
   };
 
   useEffect(() => {

@@ -1,9 +1,5 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { CONTENT_BASE as S3_BASE, EDITING_ENABLED, putObject } from "@/lib/contentApi";
 
-const BUCKET   = import.meta.env.VITE_S3_BUCKET  || "geoapp-build-artifacts";
-const REGION   = import.meta.env.VITE_S3_REGION  || "eu-west-2";
-const S3_BASE  = `https://${BUCKET}.s3.${REGION}.amazonaws.com`;
 const FEED_KEY = "analytics/live-feed.json";
 const HISTORY_KEY = "analytics/history.json";
 const FORMS_KEY   = "analytics/form-submissions.json";
@@ -80,7 +76,7 @@ function getSessionId(): string {
 async function getGeoInfo(): Promise<{ ip: string; country: string; city: string }> {
   const cached = sessionStorage.getItem("rt_geo");
   if (cached) {
-    try { return JSON.parse(cached); } catch {}
+    try { return JSON.parse(cached); } catch { /* ignore */ }
   }
 
   // Two independent geo providers — ipapi.co rate-limits its free tier, and
@@ -125,21 +121,9 @@ function getVisitorId(ip: string): string {
   let id = localStorage.getItem("rt_vid");
   if (!id) {
     id = `v-anon-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-    try { localStorage.setItem("rt_vid", id); } catch {}
+    try { localStorage.setItem("rt_vid", id); } catch { /* ignore */ }
   }
   return id;
-}
-
-function buildS3Client() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId:     import.meta.env.VITE_AWS_ACCESS_KEY_ID     || "",
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY || "",
-    },
-    requestChecksumCalculation: "WHEN_REQUIRED" as const,
-    responseChecksumValidation: "WHEN_REQUIRED" as const,
-  });
 }
 
 async function readJson<T>(key: string): Promise<T[]> {
@@ -152,18 +136,7 @@ async function readJson<T>(key: string): Promise<T[]> {
 }
 
 async function writeJson(key: string, data: unknown): Promise<void> {
-  const client = buildS3Client();
-  const body   = JSON.stringify(data);
-  const url    = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: "application/json" }),
-    { expiresIn: 300 }
-  );
-  await fetch(url, {
-    method: "PUT",
-    body,
-    headers: { "Content-Type": "application/json" },
-  });
+  await putObject(key, JSON.stringify(data), "application/json");
 }
 
 const readFeed  = () => readJson<VisitEvent>(FEED_KEY);
@@ -214,7 +187,8 @@ function ensureHeartbeat(): void {
 
 export async function trackVisit(page: string): Promise<void> {
   try {
-    if (isBot()) return;
+    // Paused until the secure API exists: no writes, no geo lookups.
+    if (!EDITING_ENABLED || isBot()) return;
     lastPage = page;
     ensureHeartbeat();
     await pushEvent(page, "view");
@@ -243,7 +217,7 @@ export async function probeAnalyticsSource(): Promise<string | null> {
     }
     return `S3 returned ${res.status} when reading ${FEED_KEY}.`;
   } catch {
-    return `Could not reach S3 from this origin (${window.location.origin}). The bucket's CORS policy only allows the production site — data will show on https://www.lflauto.co.uk, or add this origin to the bucket CORS configuration.`;
+    return `Could not reach S3 from this origin (${window.location.origin}). The bucket's CORS policy only allows the production site — data will show on the live site, or add this origin to the bucket CORS configuration.`;
   }
 }
 
@@ -298,6 +272,9 @@ export async function trackFormSubmissionS3(data: {
   phone: string;
   message: string;
 }): Promise<void> {
+  // Paused until the secure API exists. Never store contact details in a
+  // publicly readable file; the new API must keep them private.
+  if (!EDITING_ENABLED) return;
   try {
     const geo = await getGeoInfo();
     const event: FormSubmissionEvent = {

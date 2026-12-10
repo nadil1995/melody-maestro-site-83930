@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useMemo } from "react";
 import ServicePageLayout from "@/components/ServicePageLayout";
 import { usePageTracking } from "@/hooks/usePageTracking";
@@ -7,7 +8,7 @@ import {
   type ServicePageSlug,
 } from "@/lib/servicePageStorage";
 
-const BASE = "https://www.lflauto.co.uk";
+const BASE = region.siteUrl;
 
 export interface ServicePageConfig {
   slug: ServicePageSlug;

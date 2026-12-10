@@ -1,38 +1,12 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { Comment } from "@/types/comment";
-
-const BUCKET = import.meta.env.VITE_S3_BUCKET as string;
-const REGION = import.meta.env.VITE_S3_REGION as string;
-const S3_BASE = `https://${BUCKET}.s3.${REGION}.amazonaws.com`;
-
-function buildClient() {
-  return new S3Client({
-    region: REGION,
-    credentials: {
-      accessKeyId: import.meta.env.VITE_AWS_ACCESS_KEY_ID as string,
-      secretAccessKey: import.meta.env.VITE_AWS_SECRET_ACCESS_KEY as string,
-    },
-  });
-}
+import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
 
 function commentKey(slug: string) {
   return `data/articles/comments/${slug}.json`;
 }
 
 async function s3Put(key: string, body: string) {
-  const client = buildClient();
-  const url = await getSignedUrl(
-    client,
-    new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: "application/json" }),
-    { expiresIn: 3600 }
-  );
-  const res = await fetch(url, {
-    method: "PUT",
-    body,
-    headers: { "Content-Type": "application/json" },
-  });
-  if (!res.ok) throw new Error(`S3 write failed: ${res.status}`);
+  await putObject(key, body, "application/json");
 }
 
 export async function fetchComments(slug: string): Promise<Comment[]> {

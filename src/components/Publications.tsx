@@ -29,7 +29,7 @@ const Publications = () => {
       try {
         const s3Res = await fetch(`${S3_PUBS}?t=${Date.now()}`);
         if (s3Res.ok) { setPublications(await s3Res.json()); setLoading(false); return; }
-      } catch {}
+      } catch { /* ignore */ }
 
       // Fall back to Google Sheets CSV
       try {

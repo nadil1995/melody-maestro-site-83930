@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,7 +96,7 @@ const Contact = () => {
       console.error('Email sending failed:', error);
       toast({
         title: "Failed to Send",
-        description: "There was an error sending your message. Please try again or email directly at madhuhettiarachchi4@gmail.com",
+        description: `There was an error sending your message. Please try again or email directly at ${region.contact.email}`,
         variant: "destructive"
       });
     } finally {
@@ -171,7 +172,7 @@ const Contact = () => {
                         type="tel"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+44 7XXX XXX XXX"
+                        placeholder={region.contact.phonePlaceholder}
                         className="bg-background"
                       />
                     </div>
