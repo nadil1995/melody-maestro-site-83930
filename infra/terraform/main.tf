@@ -57,8 +57,12 @@ data "aws_iam_policy_document" "bucket" {
   statement {
     sid     = "CloudFrontRead"
     actions = ["s3:GetObject"]
-    # Only the site builds. private/ (analytics, form submissions) stays private.
-    resources = [for k in keys(var.sites) : "${aws_s3_bucket.site.arn}/${k}/*"]
+    # The site builds and content/ (articles, gallery, images). private/
+    # (analytics, form submissions) stays private.
+    resources = concat(
+      [for k in keys(var.sites) : "${aws_s3_bucket.site.arn}/${k}/*"],
+      ["${aws_s3_bucket.site.arn}/content/*"],
+    )
     principals {
       type        = "Service"
       identifiers = ["cloudfront.amazonaws.com"]
@@ -75,6 +79,20 @@ resource "aws_s3_bucket_policy" "site" {
   bucket     = aws_s3_bucket.site.id
   policy     = data.aws_iam_policy_document.bucket.json
   depends_on = [aws_s3_bucket_public_access_block.site]
+}
+
+# Admin uploads go straight from the browser to S3 with a short-lived signed
+# URL from the API, so the bucket must accept PUTs from the site domains.
+resource "aws_s3_bucket_cors_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+  cors_rule {
+    allowed_methods = ["PUT"]
+    allowed_headers = ["*"]
+    allowed_origins = flatten([
+      for s in var.sites : ["https://${s.domain}", "https://www.${s.domain}"]
+    ])
+    max_age_seconds = 3600
+  }
 }
 
 # ------------------------------------------------------------ Route 53 -----
@@ -184,6 +202,29 @@ data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
 
+# Site content at /content/*. Cached for 5 minutes so admin edits show up
+# quickly; the query string is part of the cache key, so the site's ?t=…
+# requests always get the latest copy.
+resource "aws_cloudfront_cache_policy" "content" {
+  name        = "lflauto-content"
+  min_ttl     = 0
+  default_ttl = 300
+  max_ttl     = 86400
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "site" {
   for_each            = var.sites
   enabled             = true
@@ -211,6 +252,23 @@ resource "aws_cloudfront_distribution" "site" {
       origin_protocol_policy = "https-only"
       origin_ssl_protocols   = ["TLSv1.2"]
     }
+  }
+
+  # Same bucket, no origin path: /content/x is the S3 object content/x.
+  origin {
+    origin_id                = "content"
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+  }
+
+  ordered_cache_behavior {
+    path_pattern           = "/content/*"
+    target_origin_id       = "content"
+    viewer_protocol_policy = "redirect-to-https"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+    compress               = true
+    cache_policy_id        = aws_cloudfront_cache_policy.content.id
   }
 
   ordered_cache_behavior {
@@ -279,8 +337,8 @@ resource "aws_route53_record" "alias" {
   } : {}
   allow_overwrite = true # replaces the old EC2 records at cut-over
   zone_id         = local.zone_id[local.hostnames[each.value.host]]
-  name    = each.value.host
-  type    = each.value.type
+  name            = each.value.host
+  type            = each.value.type
   alias {
     name                   = aws_cloudfront_distribution.site[local.hostnames[each.value.host]].domain_name
     zone_id                = aws_cloudfront_distribution.site[local.hostnames[each.value.host]].hosted_zone_id

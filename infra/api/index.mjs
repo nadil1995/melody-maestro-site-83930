@@ -8,8 +8,8 @@
 //   POST /api/track           {event}                    -> {ok}   (visit analytics)
 //   POST /api/form            {submission}               -> {ok}   (contact form log)
 //
-// Public content (articles, gallery, service pages, comments) lives in the
-// content bucket, which the site reads directly. Analytics and contact form
+// Public content (articles, gallery, service pages, comments) lives under the
+// content/ prefix of the site bucket, which CloudFront serves at /content. Analytics and contact form
 // submissions live in a private bucket and are only readable through this API.
 
 import { checkPassword, issueToken, verifyToken } from "./auth.mjs";
@@ -60,7 +60,12 @@ function readBody(event) {
 // with its own signature on the way to the function.
 const isAdmin = (event) => verifyToken(event.headers?.["x-admin-token"] || "", env("ADMIN_PASSWORD_HASH"));
 
-const content = () => ({ bucket: env("CONTENT_BUCKET"), region: env("CONTENT_REGION") });
+const content = () => ({
+  bucket: env("CONTENT_BUCKET"),
+  region: env("CONTENT_REGION"),
+  prefix: env("CONTENT_PREFIX", "content/"),
+  publicBase: env("CONTENT_PUBLIC_BASE", "/content").replace(/\/+$/, ""),
+});
 const priv = () => ({ bucket: env("PRIVATE_BUCKET"), region: env("PRIVATE_REGION"), prefix: env("PRIVATE_PREFIX", "private/") });
 
 function cleanVisit(e) {
@@ -123,8 +128,8 @@ export async function handler(event) {
       const key = body?.key;
       if (!isAllowedContentKey(key)) return json(400, { error: `Uploads aren't allowed to "${String(key).slice(0, 80)}".` });
       const c = content();
-      const url = presign({ method: "PUT", bucket: c.bucket, region: c.region, key, expires: 600, creds: lambdaCreds() });
-      const publicUrl = `https://${c.bucket}.s3.${c.region}.amazonaws.com/${encodeKey(key)}`;
+      const url = presign({ method: "PUT", bucket: c.bucket, region: c.region, key: c.prefix + key, expires: 600, creds: lambdaCreds() });
+      const publicUrl = `${c.publicBase}/${encodeKey(key)}`;
       return json(200, { url, publicUrl });
     }
 
@@ -150,7 +155,7 @@ export async function handler(event) {
       if (!SLUG_RE.test(slug) || !username || !text) return json(400, { error: "Name and comment are required." });
       const c = content();
       const key = `data/articles/comments/${slug}.json`;
-      const list = await getJsonArray(c.bucket, c.region, key);
+      const list = await getJsonArray(c.bucket, c.region, c.prefix + key);
       const comment = {
         id: crypto.randomUUID(),
         articleSlug: slug,
@@ -159,7 +164,7 @@ export async function handler(event) {
         createdAt: new Date().toISOString(),
       };
       const updated = [...list, comment].slice(-MAX_COMMENTS);
-      await putJson(c.bucket, c.region, key, updated);
+      await putJson(c.bucket, c.region, c.prefix + key, updated);
       return json(200, updated);
     }
 

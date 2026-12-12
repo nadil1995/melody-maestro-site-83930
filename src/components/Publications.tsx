@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, User, ExternalLink, Tag } from "lucide-react";
+import { CONTENT_BASE } from "@/lib/contentApi";
 
 interface Publication {
   title: string;
@@ -12,7 +13,7 @@ interface Publication {
   link?: string;
 }
 
-const S3_PUBS = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com/data/publications.json`;
+const S3_PUBS = `${CONTENT_BASE}/data/publications.json`;
 const SHEET_PUBS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRFj7lqxRVSDEmlLHpEsDxmM7LgRgQDV22Iv_DkOTxNtEY9gyTePZexBihb6lBbPHIyW5Lf4uqXoFhf/pub?output=csv&gid=2";
 
 const Publications = () => {
