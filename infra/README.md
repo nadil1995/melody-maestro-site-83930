@@ -82,7 +82,7 @@ call it (origin access control), and the browser never holds AWS keys.
 | Route | Who | What |
 | --- | --- | --- |
 | `POST /api/login` | admin | Checks the password against `admin_password_hash`, returns a 12-hour session token |
-| `POST /api/sign` | admin | Returns a 10-minute upload URL for one file under `data/`, `articles/`, `Lashis images/` or `gallery-config.json` in the content bucket |
+| `POST /api/sign` | admin | Returns a 10-minute upload URL for one file under `data/`, `articles/`, `Lashis images/` or `gallery-config.json` in `content/` of the site bucket |
 | `GET/PUT /api/private` | admin | Reads and writes analytics and contact-form logs, kept in `s3://<site bucket>/private/` |
 | `POST /api/comments` | anyone | Adds a blog comment (length limits, hidden-field spam trap) |
 | `POST /api/track`, `/api/form` | anyone | Logs a page view (without the IP address) or a contact-form submission |
@@ -93,6 +93,19 @@ everyone out.
 
 **Tests:** `npm run test:edge` (includes the API). The API isn't available on `npm run dev`; test admin
 changes on the deployed site.
+
+## Site content (`/content`)
+
+Articles, gallery, service pages, news, comments and images live in `s3://<site bucket>/content/`.
+Both sites serve them at `/content/...` (a separate CloudFront behaviour, cached 5 minutes; the site's
+`?t=` requests always get the latest copy). The admin writes there through `/api/sign`, and the deploy
+never touches it (`aws s3 sync --delete` only runs on `uk/` and `global/`).
+
+**Back up:** `aws s3 sync s3://<site bucket>/content/ ./content-backup/ --profile lflauto`
+(versioning also keeps old copies for 30 days).
+
+**Restore:** `aws s3 sync ./content-backup/ s3://<site bucket>/content/ --profile lflauto --exclude "*.DS_Store"`,
+then run the deploy workflow again so blog posts are prerendered.
 
 ## Everyday changes
 

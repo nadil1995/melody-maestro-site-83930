@@ -27,7 +27,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Output folder: first argument (e.g. dist/uk), default dist/.
 const DIST = process.argv[2] ? resolve(process.argv[2]) : join(__dirname, "..", "dist");
 const UK_ORIGIN = "https://www.lflauto.co.uk";
-const S3_BASE = "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com";
+// Live site content (served by CloudFront from the content/ prefix of the site bucket).
+const S3_BASE = (process.env.CONTENT_ORIGIN || "https://www.lflauto.co.uk/content").replace(/\/+$/, "");
 
 const template = readFileSync(join(DIST, "index.html"), "utf8");
 
@@ -210,7 +211,7 @@ for (const article of published) {
     "@type": "BlogPosting",
     headline: article.title,
     description: article.summary,
-    image: article.coverImage || undefined,
+    image: article.coverImage ? new URL(article.coverImage, BASE_URL).href : undefined,
     author: { "@type": "Person", name: article.author, url: BASE_URL },
     publisher: { "@type": "Person", name: "Lashikala Hettiarachchi", url: BASE_URL },
     datePublished: article.publishedAt,

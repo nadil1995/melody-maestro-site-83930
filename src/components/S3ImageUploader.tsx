@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { CONTENT_BASE, CONTENT_BUCKET, putObject } from "@/lib/contentApi";
+import { CONTENT_BASE, putObject } from "@/lib/contentApi";
 
 type UploadedFile = {
   name: string;
@@ -121,9 +121,9 @@ export default function S3ImageUploader() {
           S3 Image Uploader
         </CardTitle>
         <CardDescription>
-          Upload images to{" "}
-          <code className="text-xs bg-muted px-1 py-0.5 rounded">{CONTENT_BUCKET}</code>{" "}
-          bucket
+          Upload images to the site's{" "}
+          <code className="text-xs bg-muted px-1 py-0.5 rounded">{CONTENT_BASE}</code>{" "}
+          folder
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">

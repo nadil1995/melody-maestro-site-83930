@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------- API ------
 # One small Lambda (infra/api) behind CloudFront at /api/* on both sites.
-# It checks the admin password, signs admin uploads to the content bucket,
+# It checks the admin password, signs admin uploads to content/ in the site bucket,
 # stores comments, and keeps analytics and contact form logs private.
 # Free at this traffic: Lambda's free tier is 1M requests a month.
 
@@ -52,10 +52,10 @@ data "aws_iam_policy_document" "api" {
     actions = ["s3:GetObject", "s3:PutObject"]
     # Keep in sync with CONTENT_PREFIXES in infra/api/index.mjs.
     resources = [
-      "arn:aws:s3:::${var.content_bucket}/data/*",
-      "arn:aws:s3:::${var.content_bucket}/articles/*",
-      "arn:aws:s3:::${var.content_bucket}/Lashis images/*",
-      "arn:aws:s3:::${var.content_bucket}/gallery-config.json",
+      "${aws_s3_bucket.site.arn}/content/data/*",
+      "${aws_s3_bucket.site.arn}/content/articles/*",
+      "${aws_s3_bucket.site.arn}/content/Lashis images/*",
+      "${aws_s3_bucket.site.arn}/content/gallery-config.json",
     ]
   }
   statement {
@@ -84,8 +84,10 @@ resource "aws_lambda_function" "api" {
   environment {
     variables = {
       ADMIN_PASSWORD_HASH = var.admin_password_hash
-      CONTENT_BUCKET      = var.content_bucket
-      CONTENT_REGION      = var.content_bucket_region
+      CONTENT_BUCKET      = aws_s3_bucket.site.id
+      CONTENT_REGION      = var.aws_region
+      CONTENT_PREFIX      = "content/"
+      CONTENT_PUBLIC_BASE = "/content"
       PRIVATE_BUCKET      = aws_s3_bucket.site.id
       PRIVATE_REGION      = var.aws_region
       PRIVATE_PREFIX      = "private/"

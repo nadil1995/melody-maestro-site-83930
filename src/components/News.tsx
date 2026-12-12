@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, MapPin, ExternalLink } from "lucide-react";
+import { CONTENT_BASE } from "@/lib/contentApi";
 
 interface NewsItem {
   title: string;
@@ -12,7 +13,7 @@ interface NewsItem {
   image?: string;
 }
 
-const S3_NEWS = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com/data/news.json`;
+const S3_NEWS = `${CONTENT_BASE}/data/news.json`;
 
 const News = () => {
   const [news, setNews] = useState<NewsItem[]>([]);

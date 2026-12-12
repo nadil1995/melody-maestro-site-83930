@@ -3,6 +3,7 @@ import { Music, Calendar } from "lucide-react";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { useSEO } from "@/hooks/useSEO";
+import { CONTENT_BASE } from "@/lib/contentApi";
 
 const Portfolio = () => {
   usePageTracking("Performances");
@@ -16,7 +17,7 @@ const Portfolio = () => {
   const [performances, setPerformances] = useState<Record<string, string>[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const S3_BASE = `https://${import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts"}.s3.${import.meta.env.VITE_S3_REGION || "eu-west-2"}.amazonaws.com`;
+  const S3_BASE = CONTENT_BASE;
 
   const sortByDate = (arr: Record<string, string>[]) =>
     [...arr].sort((a, b) => {

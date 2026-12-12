@@ -68,8 +68,11 @@ test("login, then sign an upload", async () => {
   const signed = await handler(ev("POST", "/api/sign", { key: "data/x.json" }, { "x-admin-token": token }));
   assert.equal(signed.statusCode, 200);
   const { url, publicUrl } = JSON.parse(signed.body);
-  assert.match(url, /^https:\/\/content-bucket\.s3\.eu-west-2\.amazonaws\.com\/data\/x\.json\?X-Amz-Algorithm/);
-  assert.equal(publicUrl, "https://content-bucket.s3.eu-west-2.amazonaws.com/data/x.json");
+  assert.match(url, /^https:\/\/content-bucket\.s3\.eu-west-2\.amazonaws\.com\/content\/data\/x\.json\?X-Amz-Algorithm/);
+  assert.equal(publicUrl, "/content/data/x.json");
+
+  const img = JSON.parse((await handler(ev("POST", "/api/sign", { key: "Lashis images/a b.jpg" }, { "x-admin-token": token }))).body);
+  assert.equal(img.publicUrl, "/content/Lashis%20images/a%20b.jpg");
 
   const bad = await handler(ev("POST", "/api/sign", { key: "analytics/history.json" }, { "x-admin-token": token }));
   assert.equal(bad.statusCode, 400);

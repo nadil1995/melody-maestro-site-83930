@@ -19,54 +19,54 @@ const CONFIG_URL = `${CONTENT_BASE}/${CONFIG_KEY}`;
 const DEFAULT_GROUPS: GalleryGroup[] = [
   {
     topic: "Gustav Mahler Orchestra Sri Lanka",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/IMG_8993.jpg",
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/IMG_8993.jpg`,
     images: [
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/IMG_8993.jpg", alt: "Flute Performance" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/8996.jpg", alt: "Musical Performance" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/89972.jpg", alt: "Concert Performance" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/8998.jpg", alt: "Concert Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/IMG_8993.jpg`, alt: "Flute Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/8996.jpg`, alt: "Musical Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/89972.jpg`, alt: "Concert Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/8998.jpg`, alt: "Concert Performance" },
     ],
   },
   {
     topic: "Colombo Wind Orchestra",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/8999.jpg",
-    images: [{ src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/8999.jpg", alt: "Wind Orchestra Performance" }],
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/8999.jpg`,
+    images: [{ src: `${CONTENT_BASE}/Lashis%20images/8999.jpg`, alt: "Wind Orchestra Performance" }],
   },
   {
     topic: "Bank of Ceylon London Branch 75th Anniversary",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9001.jpg",
-    images: [{ src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9001.jpg", alt: "Stage Performance" }],
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/9001.jpg`,
+    images: [{ src: `${CONTENT_BASE}/Lashis%20images/9001.jpg`, alt: "Stage Performance" }],
   },
   {
     topic: "Candlelight Solo Performance",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9002.jpg",
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/9002.jpg`,
     images: [
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9002.jpg", alt: "Flute Solo" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/o9003%202.jpg", alt: "Concert Moment" },
+      { src: `${CONTENT_BASE}/Lashis%20images/9002.jpg`, alt: "Flute Solo" },
+      { src: `${CONTENT_BASE}/Lashis%20images/o9003%202.jpg`, alt: "Concert Moment" },
     ],
   },
   {
     topic: "Pawan Podak Concert",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9005.jpg",
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/9005.jpg`,
     images: [
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9005.jpg", alt: "Stage Performance" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9006.jpg", alt: "Stage Performance" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis%20images/9007.jpg", alt: "Stage Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/9005.jpg`, alt: "Stage Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/9006.jpg`, alt: "Stage Performance" },
+      { src: `${CONTENT_BASE}/Lashis%20images/9007.jpg`, alt: "Stage Performance" },
     ],
   },
   {
     topic: "Miyuru Gee Dahana - Glasgow Concert",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/fb1378b6-38e6-4d8a-a2df-b15946afb5e4.JPG",
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/fb1378b6-38e6-4d8a-a2df-b15946afb5e4.JPG`,
     images: [
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/fb1378b6-38e6-4d8a-a2df-b15946afb5e4.JPG", alt: "Glasgow Concert" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/IMG_9392.JPG", alt: "Glasgow Concert" },
-      { src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/IMG_9393.JPG", alt: "Glasgow Concert" },
+      { src: `${CONTENT_BASE}/Lashis%20images/fb1378b6-38e6-4d8a-a2df-b15946afb5e4.JPG`, alt: "Glasgow Concert" },
+      { src: `${CONTENT_BASE}/Lashis%20images/IMG_9392.JPG`, alt: "Glasgow Concert" },
+      { src: `${CONTENT_BASE}/Lashis%20images/IMG_9393.JPG`, alt: "Glasgow Concert" },
     ],
   },
   {
     topic: "Hadha Randhi Miyuru Gee Suyamaya - High Wycombe",
-    thumbnail: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/IMG_9394.JPG",
-    images: [{ src: "https://geoapp-build-artifacts.s3.eu-west-2.amazonaws.com/Lashis+images/IMG_9394.JPG", alt: "High Wycombe Concert" }],
+    thumbnail: `${CONTENT_BASE}/Lashis%20images/IMG_9394.JPG`,
+    images: [{ src: `${CONTENT_BASE}/Lashis%20images/IMG_9394.JPG`, alt: "High Wycombe Concert" }],
   },
 ];
 

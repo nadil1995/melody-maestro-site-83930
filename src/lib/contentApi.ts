@@ -1,7 +1,8 @@
 /**
  * Where site content lives, and every write the site makes.
  *
- * Reads: public JSON and images straight from the content bucket.
+ * Reads: public JSON and images from /content on the site's own domain
+ * (CloudFront serves them from the content/ prefix of the site bucket).
  *
  * Writes: through the site's own API at /api/* (a Lambda behind CloudFront,
  * see infra/api). The browser never holds AWS keys:
@@ -10,9 +11,8 @@
  *  - analytics and form submissions are private, read back through the API
  */
 
-export const CONTENT_BUCKET: string = import.meta.env.VITE_S3_BUCKET || "geoapp-build-artifacts";
-export const CONTENT_REGION: string = import.meta.env.VITE_S3_REGION || "eu-west-2";
-export const CONTENT_BASE = `https://${CONTENT_BUCKET}.s3.${CONTENT_REGION}.amazonaws.com`;
+/** Base URL of site content. Same origin by default, so no CORS is needed. */
+export const CONTENT_BASE: string = (import.meta.env.VITE_CONTENT_BASE || "/content").replace(/\/+$/, "");
 
 /** Public URL of an object in the content bucket. */
 export function contentUrl(key: string): string {

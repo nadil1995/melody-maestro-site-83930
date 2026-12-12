@@ -21,8 +21,8 @@ variable "sites" {
     dns = string
   }))
   default = {
-    uk     = { domain = "lflauto.co.uk", dns = "route53" }  # zone already in Route 53
-    global = { domain = "lflauto.com", dns = "external" }   # Namecheap DNS, keeps Namecheap email working
+    uk     = { domain = "lflauto.co.uk", dns = "route53" } # zone already in Route 53
+    global = { domain = "lflauto.com", dns = "external" }  # Namecheap DNS, keeps Namecheap email working
   }
   validation {
     condition     = alltrue([for s in values(var.sites) : contains(["route53", "route53-new", "external"], s.dns)])
@@ -63,18 +63,6 @@ variable "activate_cost_allocation_tag" {
 variable "budget_email" {
   description = "Email address that receives the budget alerts."
   type        = string
-}
-
-variable "content_bucket" {
-  description = "Existing bucket the site reads its content from (articles, gallery, service pages, comments)."
-  type        = string
-  default     = "geoapp-build-artifacts"
-}
-
-variable "content_bucket_region" {
-  description = "Region of content_bucket."
-  type        = string
-  default     = "eu-west-2"
 }
 
 variable "admin_password_hash" {
