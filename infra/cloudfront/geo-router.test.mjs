@@ -69,16 +69,10 @@ test("Crawlers are never geo-redirected", () => {
   assert.equal(r.uri, "/index.html");
 });
 
-test("?lf_site=stay sets the cookie and strips the parameter", () => {
-  const r = handler(req({ uri: "/", country: "LK", query: { lf_site: { value: "stay" }, b: { value: "2" } } }));
-  assert.equal(r.statusCode, 302);
-  assert.equal(location(r), "https://www.lflauto.co.uk/?b=2");
-  assert.equal(r.cookies.lf_site.value, "stay");
-});
-
-test("A visitor with the stay cookie is not redirected", () => {
+test("An old site-switcher cookie no longer blocks the redirect", () => {
   const r = handler(req({ country: "LK", cookies: { lf_site: { value: "stay" } } }));
-  assert.equal(r.uri, "/index.html");
+  assert.equal(r.statusCode, 302);
+  assert.equal(location(r), "https://www.lflauto.com/");
 });
 
 test("No country header means no redirect", () => {

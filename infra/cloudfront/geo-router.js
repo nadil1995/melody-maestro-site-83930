@@ -5,8 +5,7 @@
 // 2. Sends visitors to the site for their country (302):
 //      visitors in Sri Lanka on lflauto.co.uk -> lflauto.com   (classes and events in Sri Lanka)
 //      everyone else on lflauto.com           -> lflauto.co.uk (online lessons, worldwide)
-//    Search engine crawlers, and visitors who picked a site with the footer
-//    switcher (?lf_site=stay, then remembered in a cookie), are never redirected.
+//    Search engine crawlers are never redirected.
 // 3. Maps page routes to their prerendered files: / -> /index.html,
 //    /about -> /about.html, /blog/my-post -> /blog/my-post.html.
 //    A route with no prerendered file gets index.html through the
@@ -26,9 +25,6 @@ var APEX = {
     'lflauto.co.uk': 'www.lflauto.co.uk',
     'lflauto.com': 'www.lflauto.com'
 };
-var STAY_PARAM = 'lf_site';
-var STAY_COOKIE = 'lf_site';
-var STAY_DAYS = 90;
 var BOT_PATTERN = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|linkedinbot|embedly|lighthouse|google-inspectiontool|ahrefs|semrush/i;
 // ---------------------------------------------------------------------------
 
@@ -52,7 +48,7 @@ function buildQuery(querystring, skip) {
     return parts.length ? '?' + parts.join('&') : '';
 }
 
-function redirect(status, location, cookies) {
+function redirect(status, location) {
     var response = {
         statusCode: status,
         statusDescription: status === 301 ? 'Moved Permanently' : 'Found',
@@ -61,7 +57,6 @@ function redirect(status, location, cookies) {
             'cache-control': { value: status === 301 ? 'max-age=86400' : 'no-store' }
         }
     };
-    if (cookies) response.cookies = cookies;
     return response;
 }
 
@@ -93,23 +88,11 @@ function handler(event) {
 
     var site = siteForHost(host);
 
-    // 2a. Visitor chose this site with the footer switcher: remember it.
-    if (query[STAY_PARAM] && query[STAY_PARAM].value === 'stay') {
-        return redirect(302, 'https://' + host + request.uri + buildQuery(query, STAY_PARAM), {
-            lf_site: {
-                value: 'stay',
-                attributes: 'Path=/; Max-Age=' + (STAY_DAYS * 86400) + '; Secure; SameSite=Lax'
-            }
-        });
-    }
-
-    // 2b. Geo redirect
-    var cookies = request.cookies || {};
-    var chosen = cookies[STAY_COOKIE] && cookies[STAY_COOKIE].value === 'stay';
+    // 2. Geo redirect
     var ua = headers['user-agent'] ? headers['user-agent'].value : '';
     var country = headers['cloudfront-viewer-country'] ? headers['cloudfront-viewer-country'].value : '';
 
-    if (GEO_REDIRECTS_ENABLED && site && country && !chosen && !BOT_PATTERN.test(ua)) {
+    if (GEO_REDIRECTS_ENABLED && site && country && !BOT_PATTERN.test(ua)) {
         var inSriLanka = SRI_LANKA_COUNTRIES.indexOf(country) !== -1;
         var target = null;
         if (site === 'uk' && inSriLanka) target = SITES.global;
