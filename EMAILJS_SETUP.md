@@ -1,6 +1,6 @@
 # EmailJS Setup Instructions
 
-This guide will help you set up EmailJS to enable the contact form to send emails to madhuhettiarachchi4@gmail.com.
+This guide will help you set up EmailJS to enable the contact form to send emails to info@lflauto.com.
 
 ## Step 1: Create EmailJS Account
 
@@ -13,7 +13,7 @@ This guide will help you set up EmailJS to enable the contact form to send email
 1. After logging in, go to **Email Services** section
 2. Click **Add New Service**
 3. Choose **Gmail** as your email service
-4. Click **Connect Account** and authorize your Gmail account (madhuhettiarachchi4@gmail.com)
+4. Click **Connect Account** and authorize the account that receives info@lflauto.com
 5. Give your service a name (e.g., "Flute Lessons Contact")
 6. Copy the **Service ID** (you'll need this later)
 7. Click **Create Service**
@@ -53,7 +53,7 @@ Sent via LF Flauto Contact Form
 {{formatted_message}}
 ```
 
-4. In the **To Email** field, enter: madhuhettiarachchi4@gmail.com
+4. In the **To Email** field, enter: info@lflauto.com
 5. Copy the **Template ID** (you'll need this later)
 6. Click **Save**
 
@@ -89,7 +89,7 @@ npm run dev
 1. Visit your website
 2. Fill out the contact form
 3. Submit the form
-4. Check madhuhettiarachchi4@gmail.com inbox for the email
+4. Check info@lflauto.com inbox for the email
 
 ## Troubleshooting
 
@@ -106,7 +106,7 @@ npm run dev
    - Check that variable names start with `VITE_`
 
 3. **Check Gmail Settings:**
-   - Make sure madhuhettiarachchi4@gmail.com is the correct email
+   - Make sure info@lflauto.com is the correct email
    - Check spam/junk folder
    - Verify Gmail account is properly connected in EmailJS
 
@@ -222,7 +222,7 @@ After deployment:
 1. Visit: http://13.134.139.151:8081/contact (or your domain)
 2. Fill out and submit the contact form
 3. Check for success message
-4. Verify email received at madhuhettiarachchi4@gmail.com
+4. Verify email received at info@lflauto.com
 
 ## How It Works in Production
 

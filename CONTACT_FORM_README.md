@@ -1,6 +1,6 @@
 # Contact Form Setup - Quick Start
 
-Your contact form is now functional and ready to send emails to **madhuhettiarachchi4@gmail.com**!
+Your contact form is now functional and ready to send emails to **info@lflauto.com**!
 
 ## What's Been Updated
 
@@ -16,14 +16,14 @@ Your contact form is now functional and ready to send emails to **madhuhettiarac
 Follow the detailed guide in [EMAILJS_SETUP.md](EMAILJS_SETUP.md) to:
 
 1. Create a free EmailJS account
-2. Connect your Gmail account (madhuhettiarachchi4@gmail.com)
+2. Connect the mailbox that receives info@lflauto.com
 3. Create an email template
 4. Get your API credentials
 5. Add them to a `.env` file
 
 ## Features
 
-- **Real email delivery** to madhuhettiarachchi4@gmail.com
+- **Real email delivery** to info@lflauto.com
 - **Loading state** prevents duplicate submissions
 - **Error handling** with helpful messages
 - **Mobile responsive** form design
@@ -44,7 +44,7 @@ After setup, test the form by:
 1. Running `npm run dev`
 2. Navigating to the Contact section
 3. Filling out and submitting the form
-4. Checking madhuhettiarachchi4@gmail.com inbox
+4. Checking info@lflauto.com inbox
 
 ## Support
 

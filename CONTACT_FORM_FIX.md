@@ -70,7 +70,7 @@ After adding the credentials:
 2. Fill out the form
 3. Submit
 4. You should see: ✅ "Message Sent! Thank you for your interest..."
-5. Check email: madhuhettiarachchi4@gmail.com
+5. Check email: info@lflauto.com
 
 ---
 
@@ -103,7 +103,7 @@ After deploying, verify:
 - [ ] Container restarted on EC2
 - [ ] Contact form loads without console errors
 - [ ] Form submission shows success message
-- [ ] Email received at madhuhettiarachchi4@gmail.com
+- [ ] Email received at info@lflauto.com
 
 ---
 
@@ -181,7 +181,7 @@ sudo docker run -d -p 8081:80 --name geoapp nadil95/lashiweb:latest
 
 **Possible causes:**
 
-1. **Check spam folder** at madhuhettiarachchi4@gmail.com
+1. **Check spam folder** at info@lflauto.com
 2. **Check EmailJS dashboard:**
    - Login to https://dashboard.emailjs.com
    - Go to "Email History"

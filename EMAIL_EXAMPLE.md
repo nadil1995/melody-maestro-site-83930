@@ -1,6 +1,6 @@
 # Email Format Example
 
-When someone fills out the contact form, you'll receive an email at **madhuhettiarachchi4@gmail.com** that looks like this:
+When someone fills out the contact form, you'll receive an email at **info@lflauto.com** that looks like this:
 
 ---
 
@@ -42,7 +42,7 @@ Your EmailJS template can use these variables:
 | `{{phone}}` | Contact's phone | "+44 7123 456789" or "Not provided" |
 | `{{message}}` | Contact's message | "Hello! I'm interested in..." |
 | `{{formatted_message}}` | Pre-formatted message with all details | See example above |
-| `{{to_email}}` | Your email (optional) | "madhuhettiarachchi4@gmail.com" |
+| `{{to_email}}` | Your email (optional) | "info@lflauto.com" |
 
 ## Template Options
 
@@ -86,7 +86,7 @@ Reply to: {{from_email}}
 1. ✅ User fills out form (Name, Email, Phone, Message)
 2. ✅ User clicks "Send Message"
 3. ✅ Button shows "Sending..."
-4. ✅ EmailJS sends email to madhuhettiarachchi4@gmail.com
+4. ✅ EmailJS sends email to info@lflauto.com
 5. ✅ User sees success toast: "Message Sent!"
 6. ✅ Form resets to empty
 7. ✅ You receive email in Gmail inbox
@@ -100,6 +100,6 @@ To test the email format:
 3. Navigate to the Contact section
 4. Fill out the form with test data
 5. Submit
-6. Check madhuhettiarachchi4@gmail.com inbox
+6. Check info@lflauto.com inbox
 
 You should receive a beautifully formatted email with all the contact details!
