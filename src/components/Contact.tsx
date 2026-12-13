@@ -61,7 +61,7 @@ const Contact = () => {
         //   from_email: formData.email,
         //   phone: formData.phone || 'Not provided',
         //   message: formData.message,
-        //   to_email: 'madhuhettiarachchi4@gmail.com',
+        //   to_email: 'info@lflauto.com',
         // },
         {title: "New Contact Form Submission from " + formData.name,
 name: formData.name,

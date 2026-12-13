@@ -60,7 +60,7 @@ export interface RegionConfig {
 }
 
 const shared = {
-  email: "madhuhettiarachchi4@gmail.com",
+  email: "info@lflauto.com",
 };
 
 export const REGIONS: Record<RegionId, RegionConfig> = {
