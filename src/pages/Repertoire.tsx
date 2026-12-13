@@ -21,7 +21,7 @@ function RepertoireRow({ item, index }: { item: RepertoireItem; index: number })
           {item.title}
           {item.artist && <span className="font-normal text-muted-foreground"> · {item.artist}</span>}
         </p>
-        {item.description && <p className="text-sm text-foreground/70 mt-1 leading-relaxed">{item.description}</p>}
+        {item.description && <p className="text-sm text-foreground/70 mt-1 leading-relaxed whitespace-pre-line">{item.description}</p>}
       </div>
       {item.link && (
         <a
@@ -36,6 +36,54 @@ function RepertoireRow({ item, index }: { item: RepertoireItem; index: number })
         </a>
       )}
     </li>
+  );
+}
+
+function PlainList({ pieces }: { pieces: RepertoireItem[] }) {
+  return (
+    <ol className="divide-y divide-border border-t border-border">
+      {pieces.map((item, idx) => (
+        <RepertoireRow key={idx} item={item} index={idx} />
+      ))}
+    </ol>
+  );
+}
+
+/** Pieces of one category; grouped into expandable subtopics when they have one. */
+function PieceList({ pieces }: { pieces: RepertoireItem[] }) {
+  const groups: { name: string; pieces: RepertoireItem[] }[] = [];
+  for (const piece of pieces) {
+    const name = piece.subcategory?.trim() || "";
+    let group = groups.find((g) => g.name === name);
+    if (!group) groups.push((group = { name, pieces: [] }));
+    group.pieces.push(piece);
+  }
+  if (groups.every((g) => !g.name)) return <PlainList pieces={pieces} />;
+
+  const loose = groups.find((g) => !g.name);
+  return (
+    <div className="space-y-3">
+      {loose && <PlainList pieces={loose.pieces} />}
+      <Accordion type="multiple" className="space-y-2">
+        {groups
+          .filter((g) => g.name)
+          .map((g) => (
+            <AccordionItem key={g.name} value={g.name} className="border border-border rounded-md bg-background px-4">
+              <AccordionTrigger className="hover:no-underline py-3.5 text-left">
+                <span className="flex items-baseline gap-3">
+                  <span className="font-semibold text-foreground">{g.name}</span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {g.pieces.length} {g.pieces.length === 1 ? "piece" : "pieces"}
+                  </span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
+                <PlainList pieces={g.pieces} />
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+      </Accordion>
+    </div>
   );
 }
 
@@ -98,11 +146,7 @@ const Repertoire = () => {
                         {pieces.length === 0 ? (
                           <p className="text-muted-foreground py-2">Pieces in this category are coming soon.</p>
                         ) : (
-                          <ol className="divide-y divide-border border-t border-border">
-                            {pieces.map((item, idx) => (
-                              <RepertoireRow key={idx} item={item} index={idx} />
-                            ))}
-                          </ol>
+                          <PieceList pieces={pieces} />
                         )}
                       </AccordionContent>
                     </AccordionItem>

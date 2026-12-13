@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Plus, Pencil, Trash2, Save, RefreshCw, Loader2, ExternalLink, Upload, X, Settings, ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react";
+import { Plus, Pencil, Trash2, Save, RefreshCw, Loader2, ExternalLink, Upload, X, Settings, ChevronDown, ChevronUp, ArrowUp, ArrowDown, FileJson } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -90,11 +90,12 @@ const SHEETS: SheetDef[] = [
     id: "repertoire",
     name: "Repertoire",
     s3Key: REPERTOIRE_KEY,
-    help: "Pieces shown on the Repertoire page (both sites), grouped by category. Use the arrows to set the order.",
+    help: "Use the arrows to set the order. Import JSON adds many pieces at once (keys: title, artist, category, subcategory, description, link).",
     columns: [
       { key: "title",       label: "Title",               type: "text" },
       { key: "artist",      label: "Composer / Artist",   type: "text", hint: "e.g. J.S. Bach, A.R. Rahman, Sunil Shantha" },
       { key: "category",    label: "Category",            type: "select", options: opts(REPERTOIRE_CATEGORIES) },
+      { key: "subcategory", label: "Subtopic",            type: "text", hint: "Optional, e.g. Flute and Piano or Chamber Music. Pieces with the same subtopic are grouped together" },
       { key: "description", label: "Description",         type: "textarea" },
       { key: "link",        label: "Video / Audio Link",  type: "url", hint: "Optional. Shows a Listen button next to the piece" },
     ],
@@ -415,6 +416,39 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
     if (scriptUrl) toast({ title: "Row deleted from Google Sheet" });
   };
 
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  /** Bulk import: a JSON array of objects whose keys match this sheet's columns. */
+  const importJson = async (file: File) => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      toast({ title: "Not a valid JSON file", variant: "destructive" });
+      return;
+    }
+    if (!Array.isArray(parsed) || parsed.some(r => typeof r !== "object" || r === null || Array.isArray(r))) {
+      toast({ title: "The file must be a JSON list of rows, like [ { ... }, { ... } ]", variant: "destructive" });
+      return;
+    }
+    const imported: Row[] = (parsed as Record<string, unknown>[])
+      .map(r => Object.fromEntries(sheet.columns.map(c => {
+        const v = r[c.key];
+        return [c.key, v === undefined || v === null ? (c.options?.[0]?.value ?? "") : String(v).trim()];
+      })))
+      .filter(r => sheet.columns.some(c => c.type !== "select" && r[c.key]));
+    if (!imported.length) {
+      toast({ title: "No rows found", description: `Expected keys: ${sheet.columns.map(c => c.key).join(", ")}`, variant: "destructive" });
+      return;
+    }
+    const replace = rows.length > 0 && window.confirm(
+      `Import ${imported.length} rows.\n\nOK = replace the ${rows.length} existing rows\nCancel = add them after the existing rows`
+    );
+    setRows(prev => (replace ? imported : [...prev, ...imported]));
+    setSource("unsaved");
+    toast({ title: `${imported.length} rows imported`, description: "Check them, then click Save to S3 to publish." });
+  };
+
   const moveRow = (idx: number, dir: -1 | 1) => {
     const to = idx + dir;
     if (to < 0 || to >= rows.length) return;
@@ -512,6 +546,12 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
             Sync from Google Sheet
           </Button>
           )}
+          <Button variant="outline" size="sm" onClick={() => importInputRef.current?.click()}
+            title={`JSON list of rows with keys: ${sheet.columns.map(c => c.key).join(", ")}`}>
+            <FileJson className="w-3.5 h-3.5 mr-1.5" /> Import JSON
+          </Button>
+          <input ref={importInputRef} type="file" accept=".json,application/json" className="sr-only"
+            onChange={e => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
           <Button variant="outline" size="sm" onClick={() => setModal({ idx: -1, row: emptyRow })}>
             <Plus className="w-3.5 h-3.5 mr-1.5" /> Add Row
           </Button>

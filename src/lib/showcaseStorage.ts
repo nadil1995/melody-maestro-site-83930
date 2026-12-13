@@ -28,6 +28,8 @@ export interface RepertoireItem {
   /** Composer, artist or film. */
   artist: string;
   category: RepertoireCategory | string;
+  /** Optional subtopic within the category, e.g. "Flute and Piano". */
+  subcategory?: string;
   description: string;
   /** YouTube or other recording link. */
   link: string;
