@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { presign } from "./s3.mjs";
 import { hashPassword, checkPassword, issueToken, verifyToken } from "./auth.mjs";
-import { handler, isAllowedContentKey } from "./index.mjs";
+import { handler, isAllowedContentKey, cleanTestimonial } from "./index.mjs";
 
 test("presign matches the AWS SigV4 documentation example", () => {
   // https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-query-string-auth.html
@@ -87,6 +87,29 @@ test("wrong password is refused", async () => {
 test("comment honeypot and validation", async () => {
   assert.equal((await handler(ev("POST", "/api/comments", { slug: "a", username: "x", content: "y", website: "spam" }))).body, "[]");
   assert.equal((await handler(ev("POST", "/api/comments", { slug: "../x", username: "x", content: "y" }))).statusCode, 400);
+});
+
+test("testimonial validation", () => {
+  const ok = cleanTestimonial({ name: " Amaya ", detail: "Bansuri student", rating: 5, review: "Wonderful, patient teacher." }, new Date("2026-12-13T00:00:00Z"));
+  assert.equal(ok.item.name, "Amaya");
+  assert.equal(ok.item.rating, "5");
+  assert.equal(ok.item.date, "December 2026");
+  assert.equal(ok.item.status, "published");
+  assert.ok(cleanTestimonial({ name: "", rating: 5, review: "Wonderful teacher" }).error);
+  assert.ok(cleanTestimonial({ name: "A", rating: 0, review: "Wonderful teacher" }).error);
+  assert.ok(cleanTestimonial({ name: "A", rating: 5, review: "short" }).error);
+  assert.ok(cleanTestimonial({ name: "A", rating: 5, review: "great, visit https://spam.example" }).error);
+  assert.equal(cleanTestimonial({ name: "A", rating: 5, review: "x".repeat(5000) }).item.review.length, 1500);
+});
+
+test("testimonial honeypot and too-fast submissions are dropped quietly", async () => {
+  const good = { name: "A", rating: 5, review: "Wonderful teacher" };
+  const r1 = await handler(ev("POST", "/api/testimonials", { ...good, website: "x", elapsedMs: 9000 }));
+  assert.equal(r1.statusCode, 200);
+  const r2 = await handler(ev("POST", "/api/testimonials", { ...good, elapsedMs: 500 }));
+  assert.equal(r2.statusCode, 200);
+  const r3 = await handler(ev("POST", "/api/testimonials", { ...good, review: "hi", elapsedMs: 9000 }));
+  assert.equal(r3.statusCode, 400);
 });
 
 test("unknown routes are rejected", async () => {

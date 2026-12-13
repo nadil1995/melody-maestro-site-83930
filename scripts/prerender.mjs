@@ -147,6 +147,12 @@ const STATIC_PAGES = [
       "Read testimonials from students about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
   },
   {
+    path: "/share-testimonial",
+    title: "Share Your Testimonial | Lflauto",
+    description: "Tell others about your flute or bansuri lessons with Lashikala Hettiarachchi.",
+    robots: "noindex, follow",
+  },
+  {
     path: "/gallery",
     title: "Photo Gallery | Lashikala Hettiarachchi, Flautist",
     description:

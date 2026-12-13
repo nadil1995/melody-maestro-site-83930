@@ -111,6 +111,7 @@ const SHEETS: SheetDef[] = [
       { key: "rating", label: "Rating",        type: "select", options: ["5", "4", "3", "2", "1"].map((v) => ({ value: v, label: `${v} stars` })) },
       { key: "review", label: "Testimonial",   type: "textarea" },
       { key: "date",   label: "Date",          type: "text" },
+      { key: "status", label: "Visible",       type: "select", options: [{ value: "published", label: "Shown" }, { value: "hidden", label: "Hidden" }] },
       { key: "site",   label: "Show On",       type: "select", options: REVIEW_SITE_OPTIONS },
       { key: "image",  label: "Photo URL",     type: "url" },
     ],
@@ -345,6 +346,8 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
   );
   const [scriptInput, setScriptInput] = useState(scriptUrl);
   const [copied, setCopied]         = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const loadedAt = useRef(Date.now());
   const { toast } = useToast();
 
   const saveScriptUrl = () => {
@@ -367,6 +370,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
   useEffect(() => {
     setLoading(true);
     s3Load(sheet.s3Key).then(({ data, error }) => {
+      loadedAt.current = Date.now();
       if (error) toast({ title: "Failed to load from S3", description: error, variant: "destructive" });
       if (data?.length) { setRows(data); setSource("s3"); }
       else              { setRows([]);   setSource("empty"); }
@@ -389,9 +393,21 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
   const save = async () => {
     setSaving(true);
     try {
-      await s3Save(sheet.s3Key, rows);
+      // Rows can also be added by the public (e.g. testimonials from the share link).
+      // Keep any that arrived after this tab loaded, so saving doesn't wipe them.
+      let toSave = rows;
+      const { data: remote } = await s3Load(sheet.s3Key);
+      const known = new Set(rows.map(r => r.createdAt).filter(Boolean));
+      const arrived = (remote ?? []).filter(r => r.createdAt && !known.has(r.createdAt) && Date.parse(r.createdAt) > loadedAt.current - 60_000);
+      if (arrived.length) toSave = [...rows, ...arrived];
+      await s3Save(sheet.s3Key, toSave);
+      loadedAt.current = Date.now();
+      setRows(toSave);
       setSource("s3");
-      toast({ title: `${sheet.name} saved — ${rows.length} rows` });
+      toast({
+        title: `${sheet.name} saved — ${toSave.length} rows`,
+        description: arrived.length ? `${arrived.length} new submission(s) arrived while you were editing and were kept.` : undefined,
+      });
     } catch (err) {
       toast({ title: "Save failed", description: String(err), variant: "destructive" });
     }
@@ -416,7 +432,6 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
     if (scriptUrl) toast({ title: "Row deleted from Google Sheet" });
   };
 
-  const importInputRef = useRef<HTMLInputElement>(null);
 
   /** Bulk import: a JSON array of objects whose keys match this sheet's columns. */
   const importJson = async (file: File) => {
@@ -462,7 +477,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
 
   const emptyRow = Object.fromEntries(sheet.columns.map(c => [c.key, c.options?.[0]?.value ?? ""]));
   const cellText = (col: ColumnDef, value: string) =>
-    col.options?.find(o => o.value === value)?.label ?? value;
+    col.options ? (col.options.find(o => o.value === value) ?? (value ? undefined : col.options[0]))?.label ?? value : value;
 
   if (loading) return (
     <div className="flex items-center justify-center py-16 text-muted-foreground">

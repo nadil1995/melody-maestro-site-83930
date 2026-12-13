@@ -56,6 +56,11 @@ export interface Review {
   date: string;
   image: string;
   site: ReviewSite | string;
+  /** "hidden" keeps it off the site. Missing means published. */
+  status?: "published" | "hidden" | string;
+  /** "share-link" for testimonials sent through the public form. */
+  source?: string;
+  createdAt?: string;
 }
 
 async function fetchList<T>(key: string): Promise<T[]> {
@@ -75,7 +80,9 @@ export const fetchRepertoire = () =>
 /** Reviews for the site this bundle was built for. */
 export const fetchReviews = () =>
   fetchList<Review>(REVIEWS_KEY).then((items) =>
-    items.filter((r) => r.review?.trim() && (!r.site || r.site === "both" || r.site === region.id)),
+    items.filter(
+      (r) => r.review?.trim() && r.status !== "hidden" && (!r.site || r.site === "both" || r.site === region.id),
+    ),
   );
 
 export function reviewRating(r: Review): number {

@@ -127,4 +127,17 @@ export const postComment = <T>(slug: string, username: string, content: string, 
 
 export const sendVisit = (event: object) => api<{ ok: true }>("POST", "/api/track", { event });
 
+export interface TestimonialSubmission {
+  name: string;
+  detail: string;
+  rating: number;
+  review: string;
+  /** Honeypot: must stay empty. */
+  website: string;
+  /** Time spent on the form, for bot filtering. */
+  elapsedMs: number;
+}
+
+export const submitTestimonial = (t: TestimonialSubmission) => api<{ ok: true }>("POST", "/api/testimonials", t);
+
 export const sendFormSubmission = (submission: object) => api<{ ok: true }>("POST", "/api/form", { submission });
