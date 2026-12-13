@@ -2,6 +2,7 @@ import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import MyWork from "@/components/mywork";
 import News from "@/components/News";
+import StudentReviews from "@/components/StudentReviews";
 import RecentArticles from "@/components/RecentArticles";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -16,6 +17,7 @@ const Index = () => {
     <div className="min-h-screen pt-16">
       <Hero />
       <Services />
+      <StudentReviews />
       <MyWork />
       <News />
       <RecentArticles />

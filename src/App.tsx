@@ -10,6 +10,8 @@ import Portfolio from "./pages/Portfolio";
 import Gallery from "./pages/Gallery";
 import Contact from "./pages/Contact";
 import Awards from "./pages/Awards";
+import Repertoire from "./pages/Repertoire";
+import Reviews from "./pages/Reviews";
 import Sitemap from "./pages/Sitemap";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -35,6 +37,8 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/awards" element={<Awards />} />
+            <Route path="/repertoire" element={<Repertoire />} />
+            <Route path="/reviews" element={<Reviews />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/sitemap" element={<Sitemap />} />
