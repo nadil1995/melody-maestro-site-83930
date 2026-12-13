@@ -1,21 +1,34 @@
 import { useState, useEffect, useRef } from "react";
-import { Plus, Pencil, Trash2, Save, RefreshCw, Loader2, ExternalLink, Upload, X, Settings, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Pencil, Trash2, Save, RefreshCw, Loader2, ExternalLink, Upload, X, Settings, ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { CONTENT_BASE as S3_BASE, putObject } from "@/lib/contentApi";
+import { REPERTOIRE_CATEGORIES, REPERTOIRE_KEY, REVIEWS_KEY, REVIEW_SITE_OPTIONS } from "@/lib/showcaseStorage";
 
-type ColumnDef = { key: string; label: string; type: "text" | "url" | "textarea" };
+type ColumnDef = {
+  key: string;
+  label: string;
+  type: "text" | "url" | "textarea" | "select";
+  /** For type "select". The first option is the default for a new row. */
+  options?: { value: string; label: string }[];
+  hint?: string;
+};
 type Row = Record<string, string>;
 
 type SheetDef = {
   id: string;
   name: string;
   s3Key: string;
-  googleSheetUrl: string;
+  /** Published CSV of a Google Sheet to import from. Leave out for sheets edited only here. */
+  googleSheetUrl?: string;
+  /** Shown above the table. */
+  help?: string;
   columns: ColumnDef[];
 };
+
+const opts = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
 const SHEETS: SheetDef[] = [
   {
@@ -71,6 +84,35 @@ const SHEETS: SheetDef[] = [
       { key: "date",  label: "Date",        type: "text" },
       { key: "image", label: "Image URL",   type: "url" },
       { key: "link",  label: "Link",        type: "url" },
+    ],
+  },
+  {
+    id: "repertoire",
+    name: "Repertoire",
+    s3Key: REPERTOIRE_KEY,
+    help: "Pieces shown on the Repertoire page (both sites), grouped by category. Use the arrows to set the order.",
+    columns: [
+      { key: "title",       label: "Title",               type: "text" },
+      { key: "artist",      label: "Composer / Artist",   type: "text", hint: "e.g. J.S. Bach, A.R. Rahman, Sunil Shantha" },
+      { key: "category",    label: "Category",            type: "select", options: opts(REPERTOIRE_CATEGORIES) },
+      { key: "description", label: "Description",         type: "textarea" },
+      { key: "link",        label: "Video / Audio Link",  type: "url", hint: "A YouTube link shows its thumbnail automatically" },
+      { key: "image",       label: "Image URL",           type: "url" },
+    ],
+  },
+  {
+    id: "reviews",
+    name: "Student Reviews",
+    s3Key: REVIEWS_KEY,
+    help: "Reviews shown on the Reviews page and the home page. Use the arrows to set the order; the first ones appear first on the home page.",
+    columns: [
+      { key: "name",   label: "Student Name",  type: "text" },
+      { key: "detail", label: "Detail",        type: "text", hint: "e.g. Bansuri student, Colombo · Online Western flute, Canada" },
+      { key: "rating", label: "Rating",        type: "select", options: ["5", "4", "3", "2", "1"].map((v) => ({ value: v, label: `${v} stars` })) },
+      { key: "review", label: "Review",        type: "textarea" },
+      { key: "date",   label: "Date",          type: "text" },
+      { key: "site",   label: "Show On",       type: "select", options: REVIEW_SITE_OPTIONS },
+      { key: "image",  label: "Photo URL",     type: "url" },
     ],
   },
 ];
@@ -213,8 +255,14 @@ function RowModal({
           {columns.map(col => (
             <div key={col.key} className="space-y-1">
               <label className="text-sm font-medium text-foreground">{col.label}</label>
+              {col.hint && <p className="text-xs text-muted-foreground">{col.hint}</p>}
               {col.key === "image"
                 ? <ImageUploadField value={vals[col.key] ?? ""} onChange={url => setVals(v => ({ ...v, [col.key]: url }))} />
+                : col.type === "select"
+                  ? <select className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                      value={vals[col.key] || col.options?.[0]?.value || ""} onChange={e => setVals(v => ({ ...v, [col.key]: e.target.value }))}>
+                      {col.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
                 : col.type === "textarea"
                   ? <textarea rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
                       value={vals[col.key] ?? ""} onChange={e => setVals(v => ({ ...v, [col.key]: e.target.value }))} />
@@ -327,6 +375,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
   }, [sheet.id]);
 
   const syncFromSheet = async () => {
+    if (!sheet.googleSheetUrl) return;
     setSyncing(true);
     try {
       const res = await fetch(sheet.googleSheetUrl);
@@ -367,7 +416,20 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
     if (scriptUrl) toast({ title: "Row deleted from Google Sheet" });
   };
 
-  const emptyRow = Object.fromEntries(sheet.columns.map(c => [c.key, ""]));
+  const moveRow = (idx: number, dir: -1 | 1) => {
+    const to = idx + dir;
+    if (to < 0 || to >= rows.length) return;
+    setRows(prev => {
+      const next = [...prev];
+      [next[idx], next[to]] = [next[to], next[idx]];
+      return next;
+    });
+    setSource("unsaved");
+  };
+
+  const emptyRow = Object.fromEntries(sheet.columns.map(c => [c.key, c.options?.[0]?.value ?? ""]));
+  const cellText = (col: ColumnDef, value: string) =>
+    col.options?.find(o => o.value === value)?.label ?? value;
 
   if (loading) return (
     <div className="flex items-center justify-center py-16 text-muted-foreground">
@@ -378,7 +440,10 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
   return (
     <div className="space-y-4">
 
+      {sheet.help && <p className="text-sm text-muted-foreground">{sheet.help}</p>}
+
       {/* Google Sheets Sync Config */}
+      {sheet.googleSheetUrl && (
       <div className="border border-border rounded-lg overflow-hidden">
         <button
           onClick={() => setShowConfig(v => !v)}
@@ -428,6 +493,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
           </div>
         )}
       </div>
+      )}
 
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -441,10 +507,12 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
           <span className="text-sm text-muted-foreground">{rows.length} row{rows.length !== 1 ? "s" : ""}</span>
         </div>
         <div className="flex gap-2 flex-wrap">
+          {sheet.googleSheetUrl && (
           <Button variant="outline" size="sm" onClick={syncFromSheet} disabled={syncing}>
             {syncing ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 mr-1.5" />}
             Sync from Google Sheet
           </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => setModal({ idx: -1, row: emptyRow })}>
             <Plus className="w-3.5 h-3.5 mr-1.5" /> Add Row
           </Button>
@@ -458,7 +526,7 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
       {/* Table */}
       {rows.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground border-2 border-dashed border-border rounded-xl">
-          No data yet. Add a row manually or sync from Google Sheets.
+          {sheet.googleSheetUrl ? "No data yet. Add a row manually or sync from Google Sheets." : "No data yet. Click Add Row to start."}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">
@@ -488,12 +556,20 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
                         </a>
                       ) : (
                         <span className="line-clamp-2 text-foreground/80">
-                          {row[col.key] || <span className="text-muted-foreground/40">—</span>}
+                          {cellText(col, row[col.key]) || <span className="text-muted-foreground/40">—</span>}
                         </span>
                       )}
                     </td>
                   ))}
                   <td className="px-3 py-2 text-right whitespace-nowrap">
+                    <button onClick={() => moveRow(idx, -1)} disabled={idx === 0}
+                      className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30" title="Move up">
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button onClick={() => moveRow(idx, 1)} disabled={idx === rows.length - 1}
+                      className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors disabled:opacity-30 mr-1" title="Move down">
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
                     <button onClick={() => setModal({ idx, row: { ...row } })}
                       className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors mr-1" title="Edit">
                       <Pencil className="w-3.5 h-3.5" />
@@ -525,21 +601,33 @@ function SheetEditor({ sheet }: { sheet: SheetDef }) {
 
 // ── Main export ────────────────────────────────────────────────────────────────
 
-export default function DataManager() {
-  const [activeId, setActiveId] = useState(SHEETS[0].id);
-  const sheet = SHEETS.find(s => s.id === activeId) ?? SHEETS[0];
+/** Sheets with their own admin tab, left out of the general Data tab. */
+const OWN_TAB = ["repertoire", "reviews"];
+
+export default function DataManager({
+  sheetIds,
+  title = "Data Manager",
+  description = "Edit content shown on News, Publications, Performances and Awards. Data is stored in S3 and reflected on the site immediately.",
+}: {
+  /** Sheets to show (default: all except those with their own tab). */
+  sheetIds?: string[];
+  title?: string;
+  description?: string;
+} = {}) {
+  const sheets = SHEETS.filter(s => (sheetIds ? sheetIds.includes(s.id) : !OWN_TAB.includes(s.id)));
+  const [activeId, setActiveId] = useState(sheets[0].id);
+  const sheet = sheets.find(s => s.id === activeId) ?? sheets[0];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Data Manager</CardTitle>
-        <CardDescription>
-          Edit content shown on News, Publications, and Portfolio pages. Data is stored in S3 and reflected on the site immediately.
-        </CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
+        {sheets.length > 1 && (
         <div className="flex gap-1 mb-6 border border-border rounded-lg p-1 bg-muted/30 flex-wrap">
-          {SHEETS.map(s => (
+          {sheets.map(s => (
             <button key={s.id} onClick={() => setActiveId(s.id)}
               className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 activeId === s.id ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -548,6 +636,7 @@ export default function DataManager() {
             </button>
           ))}
         </div>
+        )}
         <SheetEditor key={activeId} sheet={sheet} />
       </CardContent>
     </Card>

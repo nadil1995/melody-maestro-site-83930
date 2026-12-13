@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LogOut, BarChart2, Upload, ImagePlus, Table2, Wifi, FileText, LayoutTemplate } from 'lucide-react';
+import { LogOut, BarChart2, Upload, ImagePlus, Table2, Wifi, FileText, LayoutTemplate, ListMusic, MessageSquareQuote } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import S3ImageUploader from '@/components/S3ImageUploader';
 import GalleryManager from '@/components/GalleryManager';
@@ -17,7 +17,7 @@ import { adminLogin, adminLogout, isAdminLoggedIn } from '@/lib/contentApi';
 const AdminDashboard = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
-  const [activeTab, setActiveTab] = useState<'analytics' | 'live' | 'media' | 'gallery' | 'data' | 'articles' | 'pages'>('live');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'live' | 'media' | 'gallery' | 'data' | 'articles' | 'pages' | 'repertoire' | 'reviews'>('live');
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -191,6 +191,28 @@ const AdminDashboard = () => {
             <LayoutTemplate className="w-4 h-4" />
             Service Pages
           </button>
+          <button
+            onClick={() => setActiveTab('repertoire')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              activeTab === 'repertoire'
+                ? 'bg-background shadow-sm text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <ListMusic className="w-4 h-4" />
+            Repertoire
+          </button>
+          <button
+            onClick={() => setActiveTab('reviews')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              activeTab === 'reviews'
+                ? 'bg-background shadow-sm text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <MessageSquareQuote className="w-4 h-4" />
+            Reviews
+          </button>
         </div>
 
         {/* Live Analytics Tab */}
@@ -213,6 +235,26 @@ const AdminDashboard = () => {
 
         {/* Service Pages Tab */}
         {activeTab === 'pages' && <ServicePageEditor />}
+
+        {/* Repertoire Tab */}
+        {activeTab === 'repertoire' && (
+          <DataManager
+            key="repertoire"
+            sheetIds={['repertoire']}
+            title="Repertoire"
+            description="Pieces shown on the Repertoire page of both sites, grouped into Western Classical, Indian Classical, Sri Lankan Pop, Western Pop and Bollywood."
+          />
+        )}
+
+        {/* Student Reviews Tab */}
+        {activeTab === 'reviews' && (
+          <DataManager
+            key="reviews"
+            sheetIds={['reviews']}
+            title="Student Reviews"
+            description="Reviews shown on the Reviews page and the home page. Choose which site each review appears on."
+          />
+        )}
 
       </div>
     </div>

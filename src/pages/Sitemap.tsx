@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { useCanonical } from "@/hooks/useCanonical";
 import { useEffect } from "react";
-import { MapPin, Music, User, Image, Mail, Award, BookOpen } from "lucide-react";
+import { MapPin, Music, User, Image, Mail, Award, BookOpen, ListMusic, MessageSquareQuote } from "lucide-react";
 
 interface SitemapLink {
   path: string;
@@ -60,6 +60,22 @@ const Sitemap = () => {
       title: "Awards",
       description: "Recognition, awards, and achievements throughout my musical career",
       icon: <Award className="w-5 h-5" />,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      path: "/repertoire",
+      title: "Repertoire",
+      description: "Western classical, Indian classical, Sri Lankan pop, Western pop and Bollywood pieces I perform and teach",
+      icon: <ListMusic className="w-5 h-5" />,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      path: "/reviews",
+      title: "Student Reviews",
+      description: "What students say about flute and bansuri lessons",
+      icon: <MessageSquareQuote className="w-5 h-5" />,
       changeFrequency: "monthly",
       priority: 0.8,
     },

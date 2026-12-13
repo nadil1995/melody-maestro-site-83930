@@ -135,6 +135,18 @@ const STATIC_PAGES = [
       "National Youth Award-winning flautist Lashikala Hettiarachchi's achievements, qualifications, and recognitions in Western and Indian classical music.",
   },
   {
+    path: "/repertoire",
+    title: "Repertoire | Western, Indian Classical, Sri Lankan & Bollywood Flute | Lflauto",
+    description:
+      "Flute and bansuri repertoire performed by Lashikala Hettiarachchi: Western classical, Indian classical, Sri Lankan pop, Western pop and Bollywood songs.",
+  },
+  {
+    path: "/reviews",
+    title: "Student Reviews | Flute & Bansuri Lessons | Lflauto",
+    description:
+      "Read what students say about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
+  },
+  {
     path: "/gallery",
     title: "Photo Gallery | Lashikala Hettiarachchi, Flautist",
     description:
