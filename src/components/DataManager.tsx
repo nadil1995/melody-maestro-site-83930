@@ -101,14 +101,14 @@ const SHEETS: SheetDef[] = [
   },
   {
     id: "reviews",
-    name: "Student Reviews",
+    name: "Testimonials",
     s3Key: REVIEWS_KEY,
-    help: "Reviews shown on the Reviews page and the home page. Use the arrows to set the order; the first ones appear first on the home page.",
+    help: "Use the arrows to set the order; the first ones appear first on the home page.",
     columns: [
       { key: "name",   label: "Student Name",  type: "text" },
       { key: "detail", label: "Detail",        type: "text", hint: "e.g. Bansuri student, Colombo · Online Western flute, Canada" },
       { key: "rating", label: "Rating",        type: "select", options: ["5", "4", "3", "2", "1"].map((v) => ({ value: v, label: `${v} stars` })) },
-      { key: "review", label: "Review",        type: "textarea" },
+      { key: "review", label: "Testimonial",   type: "textarea" },
       { key: "date",   label: "Date",          type: "text" },
       { key: "site",   label: "Show On",       type: "select", options: REVIEW_SITE_OPTIONS },
       { key: "image",  label: "Photo URL",     type: "url" },

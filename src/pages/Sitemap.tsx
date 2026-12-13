@@ -72,8 +72,8 @@ const Sitemap = () => {
       priority: 0.8,
     },
     {
-      path: "/reviews",
-      title: "Student Reviews",
+      path: "/testimonials",
+      title: "Testimonials",
       description: "What students say about flute and bansuri lessons",
       icon: <MessageSquareQuote className="w-5 h-5" />,
       changeFrequency: "monthly",

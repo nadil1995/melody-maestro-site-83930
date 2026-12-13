@@ -211,7 +211,7 @@ const AdminDashboard = () => {
             }`}
           >
             <MessageSquareQuote className="w-4 h-4" />
-            Reviews
+            Testimonials
           </button>
         </div>
 
@@ -246,13 +246,13 @@ const AdminDashboard = () => {
           />
         )}
 
-        {/* Student Reviews Tab */}
+        {/* Testimonials Tab */}
         {activeTab === 'reviews' && (
           <DataManager
             key="reviews"
             sheetIds={['reviews']}
-            title="Student Reviews"
-            description="Reviews shown on the Reviews page and the home page. Choose which site each review appears on."
+            title="Testimonials"
+            description="Student testimonials shown on the Testimonials page and the home page. Choose which site each one appears on."
           />
         )}
 
