@@ -7,6 +7,8 @@
 //   POST /api/comments        {slug, username, content, website}  -> updated comment list
 //   POST /api/track           {event}                    -> {ok}   (visit analytics)
 //   POST /api/form            {submission}               -> {ok}   (contact form log)
+//   POST /api/testimonials    {name, detail, rating, review, website, elapsedMs}  -> {ok}
+//                             (public share link; published straight to data/reviews.json)
 //
 // Public content (articles, gallery, service pages, comments) lives under the
 // content/ prefix of the site bucket, which CloudFront serves at /content. Analytics and contact form
@@ -27,6 +29,12 @@ const MAX_FEED = 500;
 const MAX_FORMS = 1000;
 const MAX_COMMENTS = 500;
 const MAX_BODY = 512 * 1024;
+const MAX_TESTIMONIALS = 500;
+/** Public testimonial submissions allowed per visitor IP per hour (per warm Lambda). */
+const TESTIMONIALS_PER_IP_HOUR = 3;
+/** Public testimonial submissions allowed site-wide per 24 hours. */
+const TESTIMONIALS_PER_DAY = 20;
+const URL_RE = /(https?:\/\/|www\.|\.(com|net|org|ru|xyz|top|info)\b)/i;
 
 const json = (statusCode, body) => ({
   statusCode,
@@ -96,6 +104,48 @@ function cleanForm(f) {
     city: str(f.city, 64),
     device: str(f.device, 16),
     timestamp: Date.now(),
+  };
+}
+
+const recentByIp = new Map();
+
+/** Client IP: CloudFront puts the viewer first in X-Forwarded-For. */
+const clientIp = (event) =>
+  (event.headers?.["x-forwarded-for"] || "").split(",")[0].trim() || event.requestContext?.http?.sourceIp || "";
+
+function overIpLimit(ip, now = Date.now()) {
+  const hour = 3600 * 1000;
+  const times = (recentByIp.get(ip) || []).filter((t) => now - t < hour);
+  if (times.length >= TESTIMONIALS_PER_IP_HOUR) return true;
+  times.push(now);
+  recentByIp.set(ip, times);
+  if (recentByIp.size > 5000) recentByIp.clear();
+  return false;
+}
+
+/** Validate a public testimonial; returns {error} or {item}. */
+export function cleanTestimonial(b, now = new Date()) {
+  const name = str(b.name, 60);
+  const detail = str(b.detail, 80);
+  const review = str(b.review, 1500);
+  const rating = Math.round(Number(b.rating));
+  if (!name) return { error: "Please enter your name." };
+  if (review.length < 10) return { error: "Please write a few words about your lessons." };
+  if (!(rating >= 1 && rating <= 5)) return { error: "Please choose a star rating." };
+  if (URL_RE.test(`${name} ${detail} ${review}`)) return { error: "Please remove any links from your testimonial." };
+  return {
+    item: {
+      name,
+      detail,
+      rating: String(rating),
+      review,
+      date: now.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
+      image: "",
+      site: "both",
+      status: "published",
+      source: "share-link",
+      createdAt: now.toISOString(),
+    },
   };
 }
 
@@ -179,6 +229,24 @@ export async function handler(event) {
       const body = readBody(event);
       if (!body?.submission || typeof body.submission !== "object") return json(400, { error: "Invalid submission." });
       await appendPrivate("analytics/form-submissions.json", cleanForm(body.submission), MAX_FORMS);
+      return json(200, { ok: true });
+    }
+
+    if (method === "POST" && path === "/api/testimonials") {
+      const body = readBody(event);
+      if (!body || typeof body !== "object") return json(400, { error: "Invalid request." });
+      // Bots fill hidden fields and submit instantly; pretend it worked.
+      if (str(body.website, 10) || num(body.elapsedMs) < 3000) return json(200, { ok: true });
+      const { error, item } = cleanTestimonial(body);
+      if (error) return json(400, { error });
+      if (overIpLimit(clientIp(event))) return json(429, { error: "Thank you! We've already received your testimonial." });
+      const c = content();
+      const key = c.prefix + "data/reviews.json";
+      const list = await getJsonArray(c.bucket, c.region, key);
+      const dayAgo = Date.now() - 24 * 3600 * 1000;
+      const today = list.filter((r) => r?.source === "share-link" && Date.parse(r.createdAt) > dayAgo).length;
+      if (today >= TESTIMONIALS_PER_DAY) return json(429, { error: "We're receiving a lot of testimonials right now. Please try again tomorrow." });
+      await putJson(c.bucket, c.region, key, [...list, item].slice(-MAX_TESTIMONIALS));
       return json(200, { ok: true });
     }
 

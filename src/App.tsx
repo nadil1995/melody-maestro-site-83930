@@ -12,6 +12,7 @@ import Contact from "./pages/Contact";
 import Awards from "./pages/Awards";
 import Repertoire from "./pages/Repertoire";
 import Testimonials from "./pages/Testimonials";
+import ShareTestimonial from "./pages/ShareTestimonial";
 import Sitemap from "./pages/Sitemap";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="/awards" element={<Awards />} />
             <Route path="/repertoire" element={<Repertoire />} />
             <Route path="/testimonials" element={<Testimonials />} />
+            <Route path="/share-testimonial" element={<ShareTestimonial />} />
             <Route path="/reviews" element={<Navigate to="/testimonials" replace />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/contact" element={<Contact />} />

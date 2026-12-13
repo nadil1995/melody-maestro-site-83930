@@ -14,6 +14,33 @@ import ArticleEditor from '@/components/admin/ArticleEditor';
 import ServicePageEditor from '@/components/admin/ServicePageEditor';
 import { adminLogin, adminLogout, isAdminLoggedIn } from '@/lib/contentApi';
 
+/** The public link students use to add a testimonial themselves. */
+const TestimonialShareLink = () => {
+  const link = `${window.location.origin}/share-testimonial`;
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(link).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <Card className="mb-6">
+      <CardContent className="p-5 space-y-2">
+        <p className="text-sm font-medium text-foreground">Share link for students</p>
+        <p className="text-xs text-muted-foreground">
+          Send this to students. What they submit appears on the Testimonials page straight away. Reload this tab to see new ones,
+          then edit, hide or delete them and click Save to S3.
+        </p>
+        <div className="flex gap-2">
+          <Input readOnly value={link} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+          <Button variant="outline" onClick={copy}>{copied ? 'Copied!' : 'Copy link'}</Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const AdminDashboard = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
@@ -247,6 +274,7 @@ const AdminDashboard = () => {
         )}
 
         {/* Testimonials Tab */}
+        {activeTab === 'reviews' && <TestimonialShareLink />}
         {activeTab === 'reviews' && (
           <DataManager
             key="reviews"

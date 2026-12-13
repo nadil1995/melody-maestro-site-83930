@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { Loader2, MessageSquareQuote } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CheckCircle2, Loader2, MessageSquareQuote } from "lucide-react";
 import Footer from "@/components/Footer";
 import { ReviewCard, Stars } from "@/components/StudentReviews";
 import { usePageTracking } from "@/hooks/usePageTracking";
@@ -16,6 +16,8 @@ const Testimonials = () => {
   });
 
   const reviews = useContentList(fetchReviews);
+  const [params] = useSearchParams();
+  const thanks = params.get("thanks") === "1";
   const average =
     reviews && reviews.length > 0 ? reviews.reduce((sum, r) => sum + reviewRating(r), 0) / reviews.length : 0;
 
@@ -24,6 +26,14 @@ const Testimonials = () => {
       <section className="py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
+            {thanks && (
+              <div className="max-w-2xl mx-auto mb-10 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4" role="status">
+                <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <p className="text-foreground">
+                  <span className="font-semibold">Thank you for your testimonial!</span> It's now on this page with the others.
+                </p>
+              </div>
+            )}
             <div className="text-center mb-14">
               <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">Testimonials</h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
