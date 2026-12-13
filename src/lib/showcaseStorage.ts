@@ -31,7 +31,8 @@ export interface RepertoireItem {
   description: string;
   /** YouTube or other recording link. */
   link: string;
-  image: string;
+  /** No longer shown; kept for older entries. */
+  image?: string;
 }
 
 /** Which site shows a review. */
@@ -94,10 +95,4 @@ export function useContentList<T>(load: () => Promise<T[]>): T[] | null {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return items;
-}
-
-/** YouTube video id from a watch, share, shorts or embed link. */
-export function youTubeId(url: string): string | null {
-  const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
-  return m ? m[1] : null;
 }

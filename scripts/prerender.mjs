@@ -141,10 +141,10 @@ const STATIC_PAGES = [
       "Flute and bansuri repertoire performed by Lashikala Hettiarachchi: Western classical, Indian classical, Sri Lankan pop, Western pop and Bollywood songs.",
   },
   {
-    path: "/reviews",
-    title: "Student Reviews | Flute & Bansuri Lessons | Lflauto",
+    path: "/testimonials",
+    title: "Testimonials | Flute & Bansuri Lessons | Lflauto",
     description:
-      "Read what students say about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
+      "Read testimonials from students about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
   },
   {
     path: "/gallery",

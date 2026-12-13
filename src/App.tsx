@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AnalyticsProvider } from "./contexts/AnalyticsContext";
 import Index from "./pages/Index";
 import About from "./pages/About";
@@ -11,7 +11,7 @@ import Gallery from "./pages/Gallery";
 import Contact from "./pages/Contact";
 import Awards from "./pages/Awards";
 import Repertoire from "./pages/Repertoire";
-import Reviews from "./pages/Reviews";
+import Testimonials from "./pages/Testimonials";
 import Sitemap from "./pages/Sitemap";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -38,7 +38,8 @@ const App = () => (
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/awards" element={<Awards />} />
             <Route path="/repertoire" element={<Repertoire />} />
-            <Route path="/reviews" element={<Reviews />} />
+            <Route path="/testimonials" element={<Testimonials />} />
+            <Route path="/reviews" element={<Navigate to="/testimonials" replace />} />
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/sitemap" element={<Sitemap />} />

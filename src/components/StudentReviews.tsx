@@ -45,20 +45,21 @@ export function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-/** Home page section: the first few reviews, hidden until there are any. */
+/** Home page Testimonials section: the first few, hidden until there are any. */
 const StudentReviews = ({ limit = 3 }: { limit?: number }) => {
   const reviews = useContentList(fetchReviews);
   if (!reviews || reviews.length === 0) return null;
 
   return (
-    <section className="py-24 bg-muted/30" aria-labelledby="student-reviews-heading">
+    <section className="py-24 bg-muted/30" aria-labelledby="testimonials-heading">
       <div className="container mx-auto px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-14">
-            <h2 id="student-reviews-heading" className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
-              What My Students Say
+            <h2 id="testimonials-heading" className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Testimonials
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto" />
+            <p className="text-xl text-muted-foreground">What my students say</p>
+            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mt-6" />
           </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {reviews.slice(0, limit).map((r, i) => (
@@ -68,10 +69,10 @@ const StudentReviews = ({ limit = 3 }: { limit?: number }) => {
           {reviews.length > limit && (
             <div className="text-center mt-10">
               <Link
-                to="/reviews"
+                to="/testimonials"
                 className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors font-medium"
               >
-                Read all {reviews.length} reviews <ArrowRight className="w-4 h-4" />
+                Read all {reviews.length} testimonials <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           )}

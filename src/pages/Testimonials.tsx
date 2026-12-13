@@ -6,13 +6,13 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 import { useSEO } from "@/hooks/useSEO";
 import { fetchReviews, reviewRating, useContentList } from "@/lib/showcaseStorage";
 
-const Reviews = () => {
-  usePageTracking("Reviews");
+const Testimonials = () => {
+  usePageTracking("Testimonials");
   useSEO({
-    title: "Student Reviews | Flute & Bansuri Lessons | Lflauto",
+    title: "Testimonials | Flute & Bansuri Lessons | Lflauto",
     description:
-      "Read what students say about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
-    path: "/reviews",
+      "Read testimonials from students about flute and bansuri lessons with Lashikala Hettiarachchi, online and in Sri Lanka.",
+    path: "/testimonials",
   });
 
   const reviews = useContentList(fetchReviews);
@@ -25,14 +25,14 @@ const Reviews = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-14">
-              <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">Student Reviews</h1>
+              <h1 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-4">Testimonials</h1>
               <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto mb-6" />
               <p className="text-lg text-foreground/70 max-w-2xl mx-auto">What my students say about learning with me</p>
               {reviews && reviews.length > 0 && (
                 <div className="flex items-center justify-center gap-3 mt-6">
                   <Stars rating={Math.round(average)} />
                   <span className="text-sm text-muted-foreground">
-                    {average.toFixed(1)} from {reviews.length} review{reviews.length !== 1 ? "s" : ""}
+                    {average.toFixed(1)} from {reviews.length} testimonial{reviews.length !== 1 ? "s" : ""}
                   </span>
                 </div>
               )}
@@ -40,12 +40,12 @@ const Reviews = () => {
 
             {reviews === null ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
-                <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading reviews…
+                <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading testimonials…
               </div>
             ) : reviews.length === 0 ? (
               <div className="bg-card p-10 rounded-lg border border-border text-center">
                 <MessageSquareQuote className="w-8 h-8 text-accent mx-auto mb-3" />
-                <p className="text-muted-foreground">Student reviews are coming soon.</p>
+                <p className="text-muted-foreground">Student testimonials are coming soon.</p>
               </div>
             ) : (
               <div className="columns-1 md:columns-2 lg:columns-3 gap-6 [&>*]:mb-6 [&>*]:break-inside-avoid">
@@ -72,4 +72,4 @@ const Reviews = () => {
   );
 };
 
-export default Reviews;
+export default Testimonials;

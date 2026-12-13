@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Loader2, Music2, PlayCircle } from "lucide-react";
+import { Loader2, Music2, PlayCircle } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Footer from "@/components/Footer";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { useSEO } from "@/hooks/useSEO";
@@ -8,59 +9,33 @@ import {
   REPERTOIRE_CATEGORIES,
   fetchRepertoire,
   useContentList,
-  youTubeId,
   type RepertoireItem,
 } from "@/lib/showcaseStorage";
 
-const ALL = "All";
-
-function RepertoireCard({ item }: { item: RepertoireItem }) {
-  const ytId = item.link ? youTubeId(item.link) : null;
-  const image = item.image || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : "");
-
+function RepertoireRow({ item, index }: { item: RepertoireItem; index: number }) {
   return (
-    <div className="bg-card rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
-      {image && (
+    <li className="flex items-start gap-4 py-4">
+      <span className="w-6 shrink-0 text-right text-sm text-muted-foreground tabular-nums pt-0.5">{index + 1}.</span>
+      <div className="flex-1 min-w-0">
+        <p className="font-medium text-foreground leading-snug">
+          {item.title}
+          {item.artist && <span className="font-normal text-muted-foreground"> · {item.artist}</span>}
+        </p>
+        {item.description && <p className="text-sm text-foreground/70 mt-1 leading-relaxed">{item.description}</p>}
+      </div>
+      {item.link && (
         <a
-          href={item.link || undefined}
+          href={item.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative block aspect-video bg-muted overflow-hidden group"
-          aria-label={item.link ? `Listen to ${item.title}` : undefined}
+          className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-accent transition-colors"
+          aria-label={`Listen to ${item.title}`}
         >
-          <img
-            src={image}
-            alt={item.title}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = "none";
-            }}
-          />
-          {item.link && (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
-              <PlayCircle className="w-14 h-14 text-white drop-shadow-lg opacity-90" />
-            </span>
-          )}
+          <PlayCircle className="w-5 h-5" />
+          <span className="hidden sm:inline">Listen</span>
         </a>
       )}
-      <div className="p-5 flex flex-col flex-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-accent mb-2">{item.category}</span>
-        <h3 className="font-heading text-lg font-semibold text-foreground leading-snug">{item.title}</h3>
-        {item.artist && <p className="text-sm text-muted-foreground mt-1">{item.artist}</p>}
-        {item.description && <p className="text-sm text-foreground/75 mt-3 leading-relaxed">{item.description}</p>}
-        {item.link && (
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-primary hover:text-accent transition-colors font-medium text-sm mt-auto pt-4"
-          >
-            Listen <ExternalLink className="w-4 h-4" />
-          </a>
-        )}
-      </div>
-    </div>
+    </li>
   );
 }
 
@@ -74,7 +49,6 @@ const Repertoire = () => {
   });
 
   const items = useContentList(fetchRepertoire);
-  const [active, setActive] = useState<string>(ALL);
 
   // Known categories first, in a fixed order, then any others typed in the admin.
   const categories = useMemo(() => {
@@ -83,10 +57,6 @@ const Repertoire = () => {
     );
     return [...REPERTOIRE_CATEGORIES, ...extra];
   }, [items]);
-
-  const count = (c: string) => (items ?? []).filter((i) => i.category === c).length;
-  const shown = (items ?? []).filter((i) => active === ALL || i.category === active);
-  const groups = active === ALL ? categories.filter((c) => count(c) > 0) : [active];
 
   return (
     <div className="min-h-screen pt-16 bg-background">
@@ -101,57 +71,44 @@ const Repertoire = () => {
               </p>
             </div>
 
-            {/* Category filter */}
-            <div className="flex flex-wrap justify-center gap-2 mb-12" role="tablist" aria-label="Repertoire categories">
-              {[ALL, ...categories].map((c) => {
-                const n = c === ALL ? items?.length ?? 0 : count(c);
-                return (
-                  <button
-                    key={c}
-                    role="tab"
-                    aria-selected={active === c}
-                    onClick={() => setActive(c)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
-                      active === c
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-foreground/70 border-border hover:border-primary/50 hover:text-foreground"
-                    }`}
-                  >
-                    {c}
-                    {items && n > 0 && <span className="ml-1.5 opacity-70">{n}</span>}
-                  </button>
-                );
-              })}
-            </div>
-
             {items === null ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
                 <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading repertoire…
               </div>
-            ) : shown.length === 0 ? (
-              <div className="bg-card p-10 rounded-lg border border-border text-center">
-                <Music2 className="w-8 h-8 text-accent mx-auto mb-3" />
-                <p className="text-muted-foreground">
-                  {active === ALL ? "The repertoire list is coming soon." : `${active} pieces are coming soon.`}
-                </p>
-              </div>
             ) : (
-              <div className="space-y-14">
-                {groups.map((group) => (
-                  <div key={group}>
-                    {active === ALL && (
-                      <h2 className="font-heading text-2xl md:text-3xl font-bold text-foreground mb-6">{group}</h2>
-                    )}
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                      {shown
-                        .filter((i) => i.category === group)
-                        .map((item, idx) => (
-                          <RepertoireCard key={`${group}-${idx}`} item={item} />
-                        ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <Accordion type="multiple" className="max-w-3xl mx-auto space-y-3">
+                {categories.map((category) => {
+                  const pieces = items.filter((i) => i.category === category);
+                  return (
+                    <AccordionItem
+                      key={category}
+                      value={category}
+                      className="bg-card border border-border rounded-lg shadow-sm px-5"
+                    >
+                      <AccordionTrigger className="hover:no-underline py-5">
+                        <span className="flex items-center gap-3 text-left">
+                          <Music2 className="w-5 h-5 text-accent shrink-0" />
+                          <span className="font-heading text-lg md:text-xl font-semibold text-foreground">{category}</span>
+                          <span className="text-sm font-normal text-muted-foreground">
+                            {pieces.length === 0 ? "coming soon" : `${pieces.length} ${pieces.length === 1 ? "piece" : "pieces"}`}
+                          </span>
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        {pieces.length === 0 ? (
+                          <p className="text-muted-foreground py-2">Pieces in this category are coming soon.</p>
+                        ) : (
+                          <ol className="divide-y divide-border border-t border-border">
+                            {pieces.map((item, idx) => (
+                              <RepertoireRow key={idx} item={item} index={idx} />
+                            ))}
+                          </ol>
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                })}
+              </Accordion>
             )}
 
             <div className="text-center mt-16">
