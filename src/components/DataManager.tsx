@@ -96,8 +96,7 @@ const SHEETS: SheetDef[] = [
       { key: "artist",      label: "Composer / Artist",   type: "text", hint: "e.g. J.S. Bach, A.R. Rahman, Sunil Shantha" },
       { key: "category",    label: "Category",            type: "select", options: opts(REPERTOIRE_CATEGORIES) },
       { key: "description", label: "Description",         type: "textarea" },
-      { key: "link",        label: "Video / Audio Link",  type: "url", hint: "A YouTube link shows its thumbnail automatically" },
-      { key: "image",       label: "Image URL",           type: "url" },
+      { key: "link",        label: "Video / Audio Link",  type: "url", hint: "Optional. Shows a Listen button next to the piece" },
     ],
   },
   {
